@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>YOBE | صورة التحويل</title>
+<style>body{margin:0;background:#1b1b1d;color:#eee;font-family:system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;text-align:center}h1{font-family:Georgia,serif;letter-spacing:.2em;color:#f2a516;font-size:22px;margin:0 0 14px}img{max-width:100%;max-height:80vh;border-radius:12px;box-shadow:0 10px 40px #0008}p{color:#aaa}</style></head><body>
+<h1>YOBE</h1><div id="o"><p>جاري تحميل الصورة...</p></div>
+<script>window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDeUSPndZPdXClH1m8zDcPvyil7fV7AWJY",
+  authDomain: "majnoon-a3785.firebaseapp.com",
+  databaseURL: "https://majnoon-a3785-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "majnoon-a3785",
+  storageBucket: "majnoon-a3785.firebasestorage.app",
+  messagingSenderId: "3700323288",
+  appId: "1:3700323288:web:c3648aeed05794495b78ad"
+};
+</script>
+<script>
+(function(){var k=(location.hash||"").slice(1).replace(/[^a-zA-Z0-9]/g,""),o=document.getElementById("o");
+if(k.length<24){o.innerHTML="<p>اللينك مش صحيح</p>";return}
+function ld(u,cb){var s=document.createElement("script");s.src=u;s.onload=cb;document.head.appendChild(s)}
+ld("https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js",function(){ld("https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js",function(){
+firebase.initializeApp(window.FIREBASE_CONFIG);firebase.database().ref("yobe/shots/"+k).once("value").then(function(sn){var v=sn.val();if(!v){o.innerHTML="<p>الصورة مش موجودة</p>";return}var i=new Image();i.src=v;i.alt="صورة التحويل";o.innerHTML="";o.appendChild(i)}).catch(function(){o.innerHTML="<p>مش قادر أفتح الصورة</p>"})})})})();
+</script></body></html>
