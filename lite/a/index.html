@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>YOBE | أزياء حريمي</title>
-<meta name="description" content="YOBE بيت الأزياء الحريمي. جواكت، بافر، سويتشرتات، جينز، بناطيل، باديهات، ترنجات، شيميزات، شوزات، شنط وبلوزات. اطلبي على واتساب أو احجزي بعربون.">
+<meta name="description" content="YOBE بيت الأزياء الحريمي. جواكت، بلوفر، سويتشرتات، جينز، بناطيل، باديهات، ترنجات، شيميزات، شوزات، شنط وبلوزات. اطلبي على واتساب أو احجزي بعربون.">
 <meta name="theme-color" content="#2a1a10">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
@@ -309,8 +309,8 @@ footer{position:relative;z-index:2;border-top:1px solid var(--line);margin-top:2
 var SHOP_WA="201205504651";
 var PAY={voda:"01067763081"};
 var DEFAULT_TERMS="العربون بيثبّت الحجز وبيتخصم من سعر القطعة. الحجز بيتأكد بعد ما المحل يتأكد إن التحويل وصل، وهيوصلك رد على واتساب.";
-var DEF_SECS=[["jackets","جواكت"],["puffer","بافر"],["sweats","سويتشرتات"],["jeans","جينز"],["pants","بناطيل"],["bodies","باديهات"],["tracks","ترنجات"],["shirts","شيميزات"],["shoes","شوزات"],["bags","شنط"],["blouses","بلوزات"]];
-var SINGLE={jackets:"جاكت",puffer:"بافر",sweats:"سويتشرت",jeans:"جينز",pants:"بنطلون",bodies:"بادي",tracks:"ترنج",shirts:"شيميز",shoes:"شوز",bags:"شنطة",blouses:"بلوزة"};
+var DEF_SECS=[["jackets","جواكت"],["puffer","بلوفر"],["sweats","سويتشرتات"],["jeans","جينز"],["pants","بناطيل"],["bodies","باديهات"],["tracks","ترنجات"],["shirts","شيميزات"],["shoes","شوزات"],["bags","شنط"],["blouses","بلوزات"]];
+var SINGLE={jackets:"جاكت",puffer:"بلوفر",sweats:"سويتشرت",jeans:"جينز",pants:"بنطلون",bodies:"بادي",tracks:"ترنج",shirts:"شيميز",shoes:"شوز",bags:"شنطة",blouses:"بلوزة"};
 var AR=["١","٢","٣","٤","٥","٦"];
 var ICART="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M2 3h3l2.3 10.6a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.6 7H5.6'/><circle cx='9.5' cy='19.5' r='1.6'/><circle cx='17' cy='19.5' r='1.6'/></svg>",ICHK="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>";
 function inCart(id){return cart.some(function(c){return c.id===id})}
@@ -550,7 +550,7 @@ function shareInit(){
 }
 function discAmt(t){if(!DISC||!SH)return 0;return DISC.type==="pct"?Math.round(t*DISC.amount/100):Math.min(DISC.amount,t)}
 
-var SYN={jackets:"جاكت جاكيت jacket coat جاكتات بالطو معطف ترينش",puffer:"بافر puffer دافي شتوي جاكت بافر",sweats:"سويتشرت سويت sweat sweatshirt هودي hoodie",jeans:"جينز jeans denim دنيم",pants:"بنطلون بنطال بناطيل pants trousers",bodies:"بادي باديهات body bodysuit",tracks:"ترنج ترنجات tracksuit رياضي",shirts:"شيميز قميص قمصان shirt",shoes:"شوز جزمه جزم حذاء كوتشي كوتشيات sneaker sneakers shoes",bags:"شنطه شنط حقيبه حقائب bag bags handbag",blouses:"بلوزه بلوزات blouse توب top"};
+var SYN={jackets:"جاكت جاكيت jacket coat جاكتات بالطو معطف ترينش",puffer:"بلوفر puffer دافي شتوي جاكت بلوفر",sweats:"سويتشرت سويت sweat sweatshirt هودي hoodie",jeans:"جينز jeans denim دنيم",pants:"بنطلون بنطال بناطيل pants trousers",bodies:"بادي باديهات body bodysuit",tracks:"ترنج ترنجات tracksuit رياضي",shirts:"شيميز قميص قمصان shirt",shoes:"شوز جزمه جزم حذاء كوتشي كوتشيات sneaker sneakers shoes",bags:"شنطه شنط حقيبه حقائب bag bags handbag",blouses:"بلوزه بلوزات blouse توب top"};
 function nrm(t){return String(t||"").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/[^a-z0-9\u0600-\u06FF\- ]+/g," ").replace(/\s+/g," ").trim()}
 function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;var m=[],i,j;for(i=0;i<=a.length;i++){m[i]=[i]}for(j=1;j<=b.length;j++)m[0][j]=j;for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
 function tokOk(tok,hay,words){if(hay.indexOf(tok)>=0)return true;if(tok.length>=4&&!/[0-9]/.test(tok)){for(var i=0;i<words.length;i++){if(words[i].length>=3&&lev(tok,words[i])<=1)return true;if(words[i].length>=4&&tok.length>=4&&(words[i].indexOf(tok)===0||tok.indexOf(words[i])===0))return true}}return false}
@@ -565,7 +565,7 @@ function doSearch(){
     var hay=nrm([p.name,secName[p.sec],p.code,(p.colors||[]).join(" "),(p.sizes||[]).join(" "),SYN[p.sec]||"",p.badge==="new"?"جديد new":"",p.badge==="out"?"خلص":""].join(" ")),words=hay.split(" ");
     return toks.every(function(t){return tokOk(t,hay,words)})
   }).sort(function(a,b){return (a.badge==="out")-(b.badge==="out")});
-  box.innerHTML=hits.length?"<div class='sinfo'>"+hits.length+" نتيجة</div><div class='grid'>"+hits.map(function(p,i){return cardHtml(p,i%4)}).join("")+"</div>":"<div class='empty'>مفيش نتيجة لـ \u201c"+esc($("#sq").value.trim())+"\u201d. جرّبي كلمة تانية زي \u201cبافر\u201d أو \u201cشنطة\u201d أو كود زي P-01.</div>";
+  box.innerHTML=hits.length?"<div class='sinfo'>"+hits.length+" نتيجة</div><div class='grid'>"+hits.map(function(p,i){return cardHtml(p,i%4)}).join("")+"</div>":"<div class='empty'>مفيش نتيجة لـ \u201c"+esc($("#sq").value.trim())+"\u201d. جرّبي كلمة تانية زي \u201cبلوفر\u201d أو \u201cشنطة\u201d أو كود زي P-01.</div>";
   $$(".card",box).forEach(function(c){c.classList.add("in");c.onclick=function(e){if(e.target.closest(".hrt"))return;openProd(c.dataset.id)};tilt(c)});
   $$(".card .hrt",box).forEach(function(b){b.onclick=function(e){e.stopPropagation();toggleFav(b.dataset.id)}});
   $$(".ph[data-img]",box).forEach(function(el){loadImg(el.dataset.img,el)});
@@ -614,11 +614,11 @@ function roleOf(p){if(ROLE[p.sec])return ROLE[p.sec];var sc=(S.sections||[]).fil
 function hsh(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)}
 var KIND={jackets:"outer",puffer:"outer",sweats:"inner",shirts:"inner",blouses:"inner",bodies:"inner",jeans:"bottom",pants:"bottom",tracks:"bottom",shoes:"shoes",bags:"bag"};
 function kindOf(p){if(KIND[p.sec])return KIND[p.sec];var sc=(S.sections||[]).filter(function(x){return x.id===p.sec})[0],n=(sc?sc.name:"")+" "+(p.name||"");
- if(/شوز|جزم|كوتش|حذاء|صندل|بوت/.test(n))return "shoes";if(/شنط|حقيب/.test(n))return "bag";if(/بنطل|جينز|جيب|ترنج|شورت|سكيرت/.test(n))return "bottom";if(/جاكت|بافر|بالطو|معطف|كارديجان/.test(n))return "outer";return "inner"}
+ if(/شوز|جزم|كوتش|حذاء|صندل|بوت/.test(n))return "shoes";if(/شنط|حقيب/.test(n))return "bag";if(/بنطل|جينز|جيب|ترنج|شورت|سكيرت/.test(n))return "bottom";if(/جاكت|بلوفر|بالطو|معطف|كارديجان/.test(n))return "outer";return "inner"}
 var NEUT=["أسود","أبيض","بيج","رمادي","كحلي","بني","جملي","كريمي","اوف وايت","أوف وايت"];
 function isNeu(c){return NEUT.indexOf(c)>=0}
 function styleOf(q){var sc=(S.sections||[]).filter(function(x){return x.id===q.sec})[0],n=(sc?sc.name:"")+" "+(q.name||"");
- if(/كوتش|سنيكر|ترنج|سويت|هودي|بافر|جينز/.test(n)||["sweats","tracks","puffer","jeans"].indexOf(q.sec)>=0)return "sport";if(/كعب|صندل|ساتان|بلوزة|شيميز|قميص|باليرينا/.test(n)||["blouses","shirts"].indexOf(q.sec)>=0)return "dress";return "mid"}
+ if(/كوتش|سنيكر|ترنج|سويت|هودي|بلوفر|جينز/.test(n)||["sweats","tracks","puffer","jeans"].indexOf(q.sec)>=0)return "sport";if(/كعب|صندل|ساتان|بلوزة|شيميز|قميص|باليرينا/.test(n)||["blouses","shirts"].indexOf(q.sec)>=0)return "dress";return "mid"}
 function colorScore(p,q){var pc=p.colors||[],qc=q.colors||[],sc=0;qc.forEach(function(c){if(pc.indexOf(c)>=0)sc+=2;else if(isNeu(c))sc+=1.5;else if(pc.every(isNeu))sc+=1;else sc-=1});return Math.max(-2,Math.min(4,sc))}
 function styleScore(a,b){var x=styleOf(a),y=styleOf(b);return x===y?2:(x==="mid"||y==="mid"?1:-2)}
 function pickRole(p,kind,used){var c=[];Object.keys(S.products).forEach(function(k){var q=S.products[k];if(!q||k===p.id||q.hidden||q.badge==="out"||money(q.price)==null||used[k])return;q.id=k;if(kindOf(q)!==kind)return;c.push({q:q,s:colorScore(p,q)+styleScore(p,q)+Math.random()*1.5})});
