@@ -26,7 +26,7 @@ button.g{background:none;border:1px solid #55555c;color:#f1ece0}button.d{backgro
 <a class="so" href="https://yobe-eg.github.io/a/" target="_blank" rel="noopener">فتح الموقع ↗</a>
 <h1>YOBE · لوحة التحكم</h1>
 <div id="setup" class="card" hidden>الربط مع قاعدة البيانات مش متظبط.</div>
-<div id="login" class="card" hidden><h2>دخول</h2><input id="le" type="email" placeholder="الإيميل" autocomplete="username"><input id="lp" type="password" placeholder="الباسورد" autocomplete="current-password"><button id="lb">دخول</button> <span class="er" id="ler"></span></div>
+<div id="login" class="card" hidden><h2>دخول</h2><input id="le" type="text" autocapitalize="none" placeholder="الإيميل" autocomplete="username"><input id="lp" type="password" placeholder="الباسورد" autocomplete="current-password"><button id="lb">دخول</button> <span class="er" id="ler"></span></div>
 <div id="app" hidden>
  <div class="tabs" id="tabs"><button data-t="prod" class="on">المنتجات</button><button data-t="secs">الأقسام</button><button data-t="res">الحجوزات <span id="rc"></span></button><button data-t="set">الإعدادات</button><button class="g" id="out">خروج</button></div>
  <input id="q" placeholder="ابحث بالكود أو الاسم" style="margin-bottom:10px"><div id="t-prod"></div><div id="t-secs" hidden></div><div id="t-res" hidden></div><div id="t-set" hidden></div>
@@ -60,8 +60,11 @@ var S=null,IMG={},db,CH={};
 var cfg=window.FIREBASE_CONFIG||{};
 if(!cfg.databaseURL)$("#setup").hidden=false;else{
  firebase.initializeApp(cfg);db=firebase.database();$("#login").hidden=false;
- firebase.auth().onAuthStateChanged(function(u){$("#login").hidden=!!u;$("#app").hidden=!u;$("#bar").hidden=!u;if(u)load()});
- $("#lb").onclick=function(){$("#ler").textContent="";firebase.auth().signInWithEmailAndPassword($("#le").value.trim(),$("#lp").value).catch(function(){$("#ler").textContent="الإيميل أو الباسورد غلط."})};
+var OWNER="yobe.admin@yobe.shop";
+function devId(){var k="yobe_dev",v=localStorage.getItem(k);if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem(k,v)}return v}
+function devCheck(u){if(u.email!==OWNER)return Promise.resolve(true);var id=devId(),ref=db.ref("yobe/devices/"+u.uid);return ref.once("value").then(function(s){var v=s.val()||{};for(var k in v)if(v[k]&&v[k].id===id)return true;return db.ref("yobe/allow3").once("value").then(function(a){var sl=["d1","d2"].concat(a.val()===true?["d3"]:[]),fr=sl.filter(function(k){return!v[k]})[0];if(!fr)return false;return ref.child(fr).set({id:id,ts:Date.now(),ua:navigator.userAgent.slice(0,80)}).then(function(){return true}).catch(function(){return false})})})}
+firebase.auth().onAuthStateChanged(function(u){if(!u){$("#login").hidden=false;$("#app").hidden=true;$("#bar").hidden=true;return}devCheck(u).then(function(ok){if(!ok){$("#ler").textContent="الحساب ده متسجل على جهازين بالفعل. كلّمي عمرو لو محتاجة جهاز تالت.";firebase.auth().signOut();return}$("#login").hidden=true;$("#app").hidden=false;$("#bar").hidden=false;load()}).catch(function(){$("#ler").textContent="حصلت مشكلة، جرّبي تاني.";firebase.auth().signOut()})});
+ $("#lb").onclick=function(){$("#ler").textContent="";firebase.auth().signInWithEmailAndPassword((function(x){return x.indexOf("@")<0?x+"@yobe.shop":x})($("#le").value.trim()),$("#lp").value).catch(function(){$("#ler").textContent="الإيميل أو الباسورد غلط."})};
  $("#lp").addEventListener("keydown",function(e){if(e.key==="Enter")$("#lb").click()});
  $("#out").onclick=function(){firebase.auth().signOut()};
 }
