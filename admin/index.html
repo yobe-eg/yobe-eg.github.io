@@ -50,8 +50,8 @@ button.g{background:none;border:1px solid #55555c;color:#f1ece0}button.d{backgro
 "use strict";
 var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-var DEF_SECS=[["jackets","جواكت"],["puffer","بافر"],["sweats","سويتشرتات"],["jeans","جينز"],["pants","بناطيل"],["bodies","باديهات"],["tracks","ترنجات"],["shirts","شيميزات"],["shoes","شوزات"],["bags","شنط"],["blouses","بلوزات"]];
-var SINGLE={jackets:"جاكت",puffer:"بافر",sweats:"سويتشرت",jeans:"جينز",pants:"بنطلون",bodies:"بادي",tracks:"ترنج",shirts:"شيميز",shoes:"شوز",bags:"شنطة",blouses:"بلوزة"};
+var DEF_SECS=[["jackets","جواكت"],["puffer","بلوفر"],["sweats","سويتشرتات"],["jeans","جينز"],["pants","بناطيل"],["bodies","باديهات"],["tracks","ترنجات"],["shirts","شيميزات"],["shoes","شوزات"],["bags","شنط"],["blouses","بلوزات"]];
+var SINGLE={jackets:"جاكت",puffer:"بلوفر",sweats:"سويتشرت",jeans:"جينز",pants:"بنطلون",bodies:"بادي",tracks:"ترنج",shirts:"شيميز",shoes:"شوز",bags:"شنطة",blouses:"بلوزة"};
 var AR=["١","٢","٣","٤","٥","٦"];
 var DEFAULT_TERMS="العربون بيثبّت الحجز وبيتخصم من سعر القطعة. الحجز بيتأكد بعد ما المحل يتأكد إن التحويل وصل، وهيوصلك رد على واتساب.";
 function defaults(){var s=DEF_SECS.map(function(a){return{id:a[0],name:a[1]}}),p={};s.forEach(function(sc){for(var i=0;i<6;i++)p[sc.id+(i+1)]={sec:sc.id,name:SINGLE[sc.id]+" "+AR[i],price:"",badge:i>=3?"out":(i==0?"new":"avail"),sizes:["M","L","XL"],colors:["أسود","أبيض","بيج","وردي"],ord:i}});return{sections:s,products:p,terms:DEFAULT_TERMS}}
