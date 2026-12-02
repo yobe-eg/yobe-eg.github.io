@@ -211,8 +211,29 @@ footer{position:relative;z-index:2;border-top:1px solid var(--line);margin-top:2
 .me svg{width:11px;height:11px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card{opacity:1;transform:none}}
 </style>
-</head>
-<body>
+<style>
+#intro{display:none!important}
+#yi{position:fixed;inset:0;z-index:400;display:flex;overflow:hidden;cursor:pointer;font-family:'Playfair Display',serif;direction:ltr}
+#yi .p{position:relative;width:50%;height:100%;display:flex;align-items:center;background:var(--bg)}
+#yi .l{justify-content:flex-end}#yi .r{justify-content:flex-start}
+#yi span{font-weight:800;font-size:clamp(70px,24vw,160px);letter-spacing:.06em;color:var(--ac);text-shadow:0 10px 40px rgba(0,0,0,.35);opacity:0}
+#yi .l span{padding-right:0}#yi .r span{padding-left:0}
+#yi.skip{display:none}
+
+#yi .p{box-shadow:none}
+#yi span{animation:snap .12s steps(1) .35s forwards}
+@keyframes snap{to{opacity:1}}
+#yi .cut{position:absolute;left:50%;top:0;width:2px;height:100%;margin-left:-1px;background:linear-gradient(var(--ac2),var(--ac));transform:scaleY(0);transform-origin:top;animation:cut .3s ease 1.2s forwards,cx .4s ease 1.9s forwards;z-index:3}
+@keyframes cut{to{transform:scaleY(1)}}@keyframes cx{to{opacity:0}}
+#yi .l{transform-origin:100% 100%;animation:s3l 1.1s cubic-bezier(.7,0,.25,1) 1.55s forwards}
+#yi .r{transform-origin:0 0;animation:s3r 1.1s cubic-bezier(.7,0,.25,1) 1.55s forwards}
+@keyframes s3l{to{transform:translateX(-104%) rotate(-5deg)}}@keyframes s3r{to{transform:translateX(104%) rotate(-5deg)}}
+body>*:not(#yi):not(#intro){animation:bz 1.6s cubic-bezier(.2,.7,.2,1) 1.5s both}
+@keyframes bz{from{transform:scale(1.07);opacity:.6}to{transform:none;opacity:1}}
+#yi{animation:gone .01s linear 2.75s forwards}
+@keyframes gone{to{visibility:hidden}}
+</style></head>
+<body><div id="yi" aria-hidden="true"><div class="p l"><span>Yo</span></div><div class="p r"><span>be</span></div><div class="cut"></div></div>
 <div id="prog"></div><div id="glow"></div>
 <div id="intro" role="button" aria-label="ادخل الموقع"><div class="nm">YOBE</div><div class="sub">WOMEN'S FASHION</div></div>
 
@@ -688,5 +709,5 @@ cartUi();render();renderWheelCard();
    $$(".ph[data-img]").forEach(function(el){loadImg(el.dataset.img,el)})}catch(e){}
  })})})();
 </script>
-</body>
+<script>(function(){var y=document.getElementById("yi");if(!y)return;try{if(sessionStorage.getItem("yobe_i2")){y.remove();return}sessionStorage.setItem("yobe_i2","1")}catch(e){}y.addEventListener("click",function(){y.classList.add("skip")});setTimeout(function(){y.remove()},3900)})()</script></body>
 </html>
