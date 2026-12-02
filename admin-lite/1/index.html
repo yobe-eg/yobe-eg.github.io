@@ -137,7 +137,7 @@ $("#save").onclick=function(){collect();var seen={},dup="";Object.keys(S.product
 /* reservations */
 function loadRes(){db.ref("yobe/reservations").on("value",function(sn){var v=sn.val()||{},ids=Object.keys(v).sort(function(a,b){return v[b].ts-v[a].ts});
  var n=ids.filter(function(k){return v[k].status==="new"}).length;$("#rc").textContent=n?"("+n+")":"";
- $("#t-res").innerHTML=ids.length?ids.map(function(k){var r=v[k];return"<div class='card'><div class='rs'><img src='"+r.shot+"' data-z='1' alt='التحويل'><div><span class='st "+(r.status==="new"?"new":"ok")+"'>"+(r.status==="new"?"جديد":"متأكد")+"</span><div><b>"+esc(r.product)+"</b> · "+esc(r.size)+" · "+esc(r.color)+"</div><div>العربون: <b>"+esc(r.deposit)+"</b> جنيه</div><div>"+esc(r.name)+" · <a style='color:#f2a516' href='tel:"+esc(r.phone)+"'>"+esc(r.phone)+"</a></div><div class='mut'>"+new Date(r.ts).toLocaleString("ar-EG")+" · كود "+esc(k)+"</div></div></div><div class='r' style='margin-top:8px'>"+
+ $("#t-res").innerHTML=ids.length?ids.map(function(k){var r=v[k];return"<div class='card'><div class='rs'><img src='"+r.shot+"' data-z='1' alt='التحويل'><div><span class='st "+(r.status==="new"?"new":"ok")+"'>"+(r.status==="new"?"جديد":"متأكد")+"</span><div><b>"+esc(r.product)+"</b> · "+esc(r.size)+" · "+esc(r.color)+"</div><div>"+(r.mode==="full"?"<b style='color:#46d17b'>دفع كامل</b>: ":"عربون: ")+"<b>"+esc(r.deposit)+"</b> جنيه</div><div>"+esc(r.name)+" · <a style='color:#f2a516' href='tel:"+esc(r.phone)+"'>"+esc(r.phone)+"</a></div><div class='mut'>"+new Date(r.ts).toLocaleString("ar-EG")+" · كود "+esc(k)+"</div></div></div><div class='r' style='margin-top:8px'>"+
   (r.status==="new"?"<button class='ok' data-ok='"+esc(k)+"'>تأكيد الحجز وأبعت للعميلة</button>":"<button class='g' data-wa='"+esc(k)+"'>رسالة واتساب للعميلة</button>")+"<button class='d s' data-rm='"+esc(k)+"'>مسح</button></div></div>"}).join(""):"<div class='card mut'>مفيش حجوزات لسه.</div>";
  CH=v;
  $$("#t-res img[data-z]").forEach(function(i){i.onclick=function(){$("#zi").src=i.src;$("#zoom").style.display="flex"}});
@@ -146,7 +146,7 @@ function loadRes(){db.ref("yobe/reservations").on("value",function(sn){var v=sn.
  $$("[data-rm]").forEach(function(b){b.onclick=function(){if(confirm("تمسح الحجز ده؟"))db.ref("yobe/reservations/"+b.dataset.rm).remove()}});
 })}
 function wa(k){var r=CH[k];if(!r)return;var ph=String(r.phone).replace(/\D/g,"");if(ph.indexOf("0")===0)ph="20"+ph.slice(1);
- var m="أهلًا "+r.name+"، تم تأكيد حجزك من YOBE ✓\n"+r.product+" | مقاس "+r.size+" | لون "+r.color+"\nالعربون المستلم: "+r.deposit+" جنيه\nشكرًا ليكي.";
+ var m="أهلًا "+r.name+"، تم تأكيد حجزك من YOBE ✓\n"+r.product+" | مقاس "+r.size+" | لون "+r.color+"\n"+(r.mode==="full"?"المبلغ المدفوع كامل: ":"العربون المستلم: ")+r.deposit+" جنيه\nشكرًا ليكي.";
  window.open("https://wa.me/"+ph+"?text="+encodeURIComponent(m),"_blank")}
 $("#zoom").onclick=function(){this.style.display="none"};
 </script></body></html>
