@@ -484,7 +484,7 @@ function openCart(x){if(x)BUY=x;
      (wv&&USEW&&WH.prize==="ship"?"<div class='tot' style='font-size:15px;margin:8px 0 0'><span>الشحن</span><span>مجاني ✓</span></div>":"")+
      "<div class='tot'><span>الإجمالي</span><span>"+(T.t===0&&T.miss?"يتأكد مع المحل":fin+" جنيه"+(T.miss?" +":""))+"</span></div>"+(T.miss?"<div class='note'>فيه قطع سعرها هيتأكد مع المحل.</div>":"")+
      "<div class='lbl'>بيانات الطلب</div><input id='on' placeholder='الاسم'><input id='op' placeholder='رقم الموبايل' inputmode='tel'><textarea id='oa' rows='2' placeholder='العنوان بالتفصيل'></textarea>"+
-     "<button class='btn' style='width:100%' id='send'>"+(BUY?"اطلبي دلوقتي على واتساب":(CL().length>1?"اطلبي الكل على واتساب":"اطلبي دلوقتي على واتساب"))+"</button>";
+     "<button class='btn' style='width:100%' id='send'>"+(BUY?"اطلبي دلوقتي على واتساب":(CL().length>1?"اطلبي الكل على واتساب":"اطلبي دلوقتي على واتساب"))+"</button>"+"<button class='btn ghost' style='width:100%;margin-top:8px' id='payon'>ادفعي أونلاين · عربون أو كامل</button>";
   }
   $("#shC").innerHTML=h;openOv("#ovC");
   $("#xc").onclick=function(){closeOv("#ovC")};
@@ -493,6 +493,7 @@ function openCart(x){if(x)BUY=x;
   $$("#shC .ph[data-img]").forEach(function(el){loadImg(el.dataset.img,el)});
   $$("#shC .qty button").forEach(function(b){b.onclick=function(){var L=CL(),c=L[+b.dataset.i];c.q+=+b.dataset.d;if(c.q<1)L.splice(+b.dataset.i,1);if(BUY&&!BUY.length)BUY=null;cartUi();openCart()}});
   var s=$("#send");if(s)s.onclick=sendOrder;
+  var po=$("#payon");if(po)po.onclick=function(){var L=CL();if(!L.length)return;var T=total(),bd=bundDisc(),dc=discAmt(T.t),wv=whLive()&&USEW,wd=wv&&WH.prize!=="ship"?Math.round(T.t*(+WH.prize)/100):0,fin=T.t-bd-dc-wd;closeOv("#ovC");openReserve({id:L[0].id,name:L[0].name},{name:L.map(function(c){return c.name+(c.q>1?" ×"+c.q:"")}).join(" + "),size:L.map(function(c){return c.size}).join("، "),color:L.map(function(c){return c.color}).join("، "),total:T.miss||fin<=0?null:fin})};
     var da=$("#dca");if(da)da.onclick=function(){var v=($("#dc").value||"").trim().toUpperCase();if(v&&whLive()&&v===WH.code.toUpperCase()){USEW=true;toast("اتطبّق كود العجلة")}else if(SH&&SH.on&&v&&v===SH.code.toUpperCase()){DISC={code:v,type:SH.type,amount:SH.amount};toast("اتطبّق كود الخصم")}else{toast("الكود مش صحيح")}openCart()};
 }
 function sendOrder(){
@@ -504,18 +505,18 @@ function sendOrder(){
   if(wv){WH.used=true;whSave();renderWheelCard()}
 }
 function compress(file,max,q){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){var k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",q))};im.src=r.result};r.readAsDataURL(file)})}
-function openReserve(p){
-  var dep=100,shot="",shotFile=null;
-  $("#shR").innerHTML="<button class='xs' id='xr'>×</button><h3>حجز بعربون</h3><div class='note'>"+esc(p.name)+" · مقاس "+esc(sel.size)+" · "+esc(sel.color)+"</div>"+
-   "<div class='lbl'>قيمة العربون</div><div class='opts' id='od'><button class='opt on' data-v='100'>100 جنيه</button></div>"+
-   "<div class='box'>حوّلي العربون على أي طريقة:<div style='margin-top:8px'>فودافون كاش: <b>"+PAY.voda+"</b><button class='cp' id='cpv'>نسخ</button></div><div style='margin-top:8px'>انستا باي: <a href='"+PAY.ipn+"' target='_blank' rel='noopener' style='color:var(--ac);font-weight:700'>افتحي رابط الدفع</a></div></div>"+
+function openReserve(p,C){
+  var pn=C?C.name:p.name,zz=C?C.size:sel.size,cc=C?C.color:sel.color,tot=C?C.total:money(p.price),mode="deposit",dep=100,shot="",shotFile=null;
+  $("#shR").innerHTML="<button class='xs' id='xr'>×</button><h3>الدفع وتأكيد الطلب</h3><div class='note'>"+esc(pn)+" · مقاس "+esc(zz)+" · "+esc(cc)+"</div>"+
+   "<div class='lbl'>اختاري طريقة الدفع</div><div class='opts' id='od'><button class='opt on' data-v='deposit'>حجز بالعربون · 100 جنيه</button>"+(tot==null||tot<=0?"":"<button class='opt' data-v='full'>دفع كامل · "+tot+" جنيه</button>")+"</div>"+
+   "<div class='box'>حوّلي <b id='amt'>100 جنيه</b> على أي طريقة:<div style='margin-top:8px'>فودافون كاش: <b>"+PAY.voda+"</b><button class='cp' id='cpv'>نسخ</button></div><div style='margin-top:8px'>انستا باي: <a href='"+PAY.ipn+"' target='_blank' rel='noopener' style='color:var(--ac);font-weight:700'>افتحي رابط الدفع</a></div></div>"+
    "<div class='box note'>"+esc(S.terms||DEFAULT_TERMS)+"</div>"+
    "<input id='rn' placeholder='الاسم'><input id='rp' placeholder='رقم الموبايل' inputmode='tel'>"+
    "<div class='lbl'>صورة التحويل</div><input id='rf' type='file' accept='image/*'><div class='note' id='rs'></div>"+
    "<button class='btn' style='width:100%;margin-top:10px' id='rsend'>إرسال الحجز</button>";
   openOv("#ovR");
   $("#xr").onclick=function(){closeOv("#ovR")};
-  var box=$("#od");$$(".opt",box).forEach(function(b){b.onclick=function(){$$(".opt",box).forEach(function(x){x.classList.remove("on")});b.classList.add("on");dep=+b.dataset.v}});
+  var box=$("#od");$$(".opt",box).forEach(function(b){b.onclick=function(){$$(".opt",box).forEach(function(x){x.classList.remove("on")});b.classList.add("on");mode=b.dataset.v;dep=mode==="full"?tot:100;$("#amt").textContent=dep+" جنيه"}});
   $("#cpv").onclick=function(){try{navigator.clipboard.writeText(PAY.voda);toast("اتنسخ الرقم")}catch(e){}};
   $("#rf").onchange=function(){var f=this.files[0];if(!f)return;$("#rs").textContent="بيجهّز الصورة...";compress(f,900,.7).then(function(d){shot=d;try{var bs=atob(d.split(",")[1]),u=new Uint8Array(bs.length);for(var q=0;q<bs.length;q++)u[q]=bs.charCodeAt(q);shotFile=new File([u],"transfer.jpg",{type:"image/jpeg"})}catch(e){shotFile=null}$("#rs").textContent="الصورة جاهزة ✓"}).catch(function(){$("#rs").textContent="الصورة مش مقروءة، جرّبي صورة تانية"})};
   $("#rsend").onclick=function(){
@@ -523,8 +524,8 @@ function openReserve(p){
     if(!n||!ph){toast("اكتبي الاسم والموبايل");return}
     if(!shot){toast("ارفعي صورة التحويل الأول");return}
     var AL="23456789ABCDEFGHJKMNPQRSTUVWXYZ",mk=function(){var o="YB-";for(var q=0;q<4;q++)o+=AL.charAt(Math.floor(Math.random()*AL.length));return o},id=mk();
-    var rec={ts:Date.now(),status:"new",name:n,phone:ph,product:p.name,productId:p.id,size:sel.size,color:sel.color,deposit:dep,price:money(p.price)==null?"":money(p.price),shot:shot};
-    var msg="حجز جديد بعربون من موقع YOBE\n\nالقطعة: "+p.name+(p.code?" (كود "+p.code+")":"")+"\nالمقاس: "+sel.size+"\nاللون: "+sel.color+"\nالعربون: "+dep+" جنيه\n\nالاسم: "+n+"\nالموبايل: "+ph+"\nكود الحجز: "+id+"";
+    var rec={ts:Date.now(),status:"new",name:n,phone:ph,product:pn,productId:p.id,size:zz,color:cc,deposit:dep,mode:mode,price:tot==null?"":tot,shot:shot};
+    var msg=(mode==="full"?"دفع كامل من موقع YOBE":"حجز جديد بعربون من موقع YOBE")+"\n\nالقطعة: "+pn+(!C&&p.code?" (كود "+p.code+")":"")+"\nالمقاس: "+zz+"\nاللون: "+cc+"\n"+(mode==="full"?"المبلغ المدفوع (كامل): ":"العربون: ")+dep+" جنيه\n\nالاسم: "+n+"\nالموبايل: "+ph+"\nكود الحجز: "+id+"";
     var key="";try{var ar=new Uint8Array(20);crypto.getRandomValues(ar);key=Array.prototype.map.call(ar,function(x){return ("0"+x.toString(16)).slice(-2)}).join("")}catch(e){key=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,32)}
     var link=location.origin+(/^\/lite\//.test(location.pathname)?"/lite/":location.pathname.replace(/\/[abc]\/?$/,"/"))+"s/#"+key;
     rec.shotKey=key;
