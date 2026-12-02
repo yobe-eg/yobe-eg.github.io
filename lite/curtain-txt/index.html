@@ -513,13 +513,13 @@ function openReserve(p,C){
   $("#shR").innerHTML="<button class='xs' id='xr'>×</button><h3>الدفع وتأكيد الطلب</h3><div class='note'>"+esc(pn)+" · مقاس "+esc(zz)+" · "+esc(cc)+"</div>"+
    "<div class='lbl'>اختاري طريقة الدفع</div><div class='opts' id='od'><button class='opt on' data-v='deposit'>حجز بالعربون · 100 جنيه</button>"+(tot==null||tot<=0?"":"<button class='opt' data-v='full'>دفع كامل · "+tot+" جنيه</button>")+"</div>"+
    "<div class='box'>حوّلي <b id='amt'>100 جنيه</b> على أي طريقة:<div style='margin-top:8px'>فودافون كاش: <b>"+PAY.voda+"</b><button class='cp' id='cpv'>نسخ</button></div><div style='margin-top:8px'>انستا باي: <a href='"+PAY.ipn+"' target='_blank' rel='noopener' style='color:var(--ac);font-weight:700'>افتحي رابط الدفع</a></div></div>"+
-   "<div class='box note'>"+esc(S.terms||DEFAULT_TERMS)+"</div>"+
+   "<div class='box note' id='tm'>"+esc(S.terms||DEFAULT_TERMS)+"</div>"+
    "<input id='rn' placeholder='الاسم'><input id='rp' placeholder='رقم الموبايل' inputmode='tel'>"+
    "<div class='lbl'>صورة التحويل</div><input id='rf' type='file' accept='image/*'><div class='note' id='rs'></div>"+
    "<button class='btn' style='width:100%;margin-top:10px' id='rsend'>إرسال الحجز</button>";
   openOv("#ovR");
   $("#xr").onclick=function(){closeOv("#ovR")};
-  var box=$("#od");$$(".opt",box).forEach(function(b){b.onclick=function(){$$(".opt",box).forEach(function(x){x.classList.remove("on")});b.classList.add("on");mode=b.dataset.v;dep=mode==="full"?tot:100;$("#amt").textContent=dep+" جنيه"}});
+  var box=$("#od");$$(".opt",box).forEach(function(b){b.onclick=function(){$$(".opt",box).forEach(function(x){x.classList.remove("on")});b.classList.add("on");mode=b.dataset.v;dep=mode==="full"?tot:100;$("#amt").textContent=dep+" جنيه";$("#tm").style.display=mode==="full"?"none":""}});
   $("#cpv").onclick=function(){try{navigator.clipboard.writeText(PAY.voda);toast("اتنسخ الرقم")}catch(e){}};
   $("#rf").onchange=function(){var f=this.files[0];if(!f)return;$("#rs").textContent="بيجهّز الصورة...";compress(f,900,.7).then(function(d){shot=d;try{var bs=atob(d.split(",")[1]),u=new Uint8Array(bs.length);for(var q=0;q<bs.length;q++)u[q]=bs.charCodeAt(q);shotFile=new File([u],"transfer.jpg",{type:"image/jpeg"})}catch(e){shotFile=null}$("#rs").textContent="الصورة جاهزة ✓"}).catch(function(){$("#rs").textContent="الصورة مش مقروءة، جرّبي صورة تانية"})};
   $("#rsend").onclick=function(){
