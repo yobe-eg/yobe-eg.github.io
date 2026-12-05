@@ -27,7 +27,7 @@ button.g{background:none;border:1px solid #55555c;color:#f1ece0}button.d{backgro
 .pv img{max-width:130px;max-height:130px;border-radius:10px;display:block;margin:8px 0}</style></head><body><div class="w">
 <a class="so" href="https://yobe-eg.github.io/lite/curtain-txt-c/" target="_blank" rel="noopener">فتح الموقع ↗</a>
 <h1>YOBE · لوحة التحكم</h1>
-<div style="font-size:11px;opacity:.5;margin:-6px 0 10px">نسخة ٥/١٢ · ١٣:٢٢</div>
+<div style="font-size:11px;opacity:.5;margin:-6px 0 10px">نسخة ٥/١٢ · ١٣:٢٥</div>
 <div id="setup" class="card" hidden>الربط مع قاعدة البيانات مش متظبط.</div>
 <div id="login" class="card" hidden><h2>دخول</h2><input id="le" type="text" autocapitalize="none" placeholder="الإيميل" autocomplete="username"><input id="lp" type="password" placeholder="الباسورد" autocomplete="current-password"><button id="lb">دخول</button> <span class="er" id="ler"></span></div>
 <div id="app" hidden>
@@ -101,7 +101,7 @@ function renderProd(){
  $$("#t-prod .card").forEach(function(c){var id=c.dataset.id;
   $(".pd",c).onclick=function(){if(!confirm("تمسح القطعة نهائي؟"))return;collect();delete S.products[id];if(IMG[id]){delete IMG[id];db.ref("yobe/img/"+id).remove()}renderProd()};
   $(".pdi",c).onclick=function(){if(!confirm("تمسح الصورة؟"))return;delete IMG[id];delete PREV[id];db.ref("yobe/img/"+id).remove().then(function(){collect();renderProd()})};
-  $(".pf",c).onchange=function(){var f=this.files[0];if(!f)return;this.value="";compress(f,800,.78).then(function(d){return db.ref("yobe/img/"+id).set(d).then(function(){IMG[id]=d;PREV[id]=d;collect();renderProd();flash("الصورة اتحفظت ✓")},function(err){alert("الصورة اتقريت لكن الحفظ فشل: "+((err&&err.message)||"خطأ غير معروف"))})},function(){alert("مقدرتش أقرا الصورة دي. جرّبي JPG أو PNG. صور الآيفون بصيغة HEIC مش بتتقرا في المتصفح، حوّليها من الإعدادات لـ Most Compatible.")}).catch(function(){})};
+  $(".pf",c).onchange=function(){var f=this.files[0];if(!f)return;this.value="";compress(f,1000,.85).then(function(d){return db.ref("yobe/img/"+id).set(d).then(function(){IMG[id]=d;PREV[id]=d;collect();renderProd();flash("الصورة اتحفظت ✓")},function(err){alert("الصورة اتقريت لكن الحفظ فشل: "+((err&&err.message)||"خطأ غير معروف"))})},function(){alert("مقدرتش أقرا الصورة دي. جرّبي JPG أو PNG. صور الآيفون بصيغة HEIC مش بتتقرا في المتصفح، حوّليها من الإعدادات لـ Most Compatible.")}).catch(function(){})};
  });
 }
 function compress(file,max,q){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){var k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",q))};im.src=r.result};r.readAsDataURL(file)})}
