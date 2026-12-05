@@ -234,7 +234,7 @@ footer{position:relative;z-index:2;border-top:1px solid var(--line);margin-top:2
 .ph .y{display:none!important}
 .cat{aspect-ratio:auto!important;min-height:84px;display:flex;align-items:flex-end}.card{padding-top:0}
 </style><style>.wfh{font-family:'Playfair Display',serif;letter-spacing:.32em;font-size:11px;color:var(--ac);opacity:.9;margin-top:4px}.flw{font-size:11px;letter-spacing:.22em;color:var(--mut);margin:0 0 10px}</style></head>
-<body><div id="yi" aria-hidden="true"><div class="p l"><span>Yo</span></div><div class="p r"><span>be</span></div></div>
+<body><div id="yi" aria-hidden="true"><div class="p l"><span>YO</span></div><div class="p r"><span>BE</span></div></div>
 <div id="prog"></div><div id="glow"></div>
 <div id="intro" role="button" aria-label="ادخل الموقع"><div class="nm">YOBE</div><div class="sub">WOMEN'S FASHION</div></div>
 
@@ -257,7 +257,7 @@ footer{position:relative;z-index:2;border-top:1px solid var(--line);margin-top:2
    <h1 class="brand">YOBE</h1>
    <h2>أناقة هادية.. <em>وستايل مالوش زمن</em></h2>
    <p>اختاري قطعتك، حددي المقاس واللون، واطلبيها على واتساب أو احجزيها بعربون في ثواني.</p>
-   <div class="ctas"><a class="btn" href="#cats">تسوّقي دلوقتي</a><a class="btn ghost" href="#newin">شوفي الجديد</a></div>
+   <div class="ctas"><a class="btn" href="#cats">تسوق دلوقتي</a></div>
   </div>
   <div class="collage" id="collage">
    <div class="ph c1" data-img="puffer3"><span class="y">Y</span></div>
@@ -547,19 +547,21 @@ function openReserve(p,C){
 }
 
 var SH=null,VID="",TOK=[],OPEN={},DISC=null,shareDb=false;
+var WK0=Date.UTC(2025,11,26),WEEKLY=[10,15,20,25];function wkNo(){return Math.floor((Date.now()-WK0)/604800000)}function wkAmt(){var i=wkNo()%WEEKLY.length;return WEEKLY[i<0?i+WEEKLY.length:i]}function wkCode(){return "YB"+wkAmt()+"-"+(Math.abs(wkNo())%100)}
 try{VID=localStorage.getItem("yobe_v")||"";if(!VID){var _a=new Uint8Array(10);crypto.getRandomValues(_a);VID=Array.prototype.map.call(_a,function(x){return("0"+x.toString(16)).slice(-2)}).join("");localStorage.setItem("yobe_v",VID)}TOK=JSON.parse(localStorage.getItem("yobe_tok")||"[]")||[]}catch(e){VID=VID||("v"+Math.random().toString(36).slice(2)+Date.now().toString(36))}
 function rnd(n){var a=new Uint8Array(n);try{crypto.getRandomValues(a)}catch(e){for(var i=0;i<n;i++)a[i]=Math.floor(Math.random()*256)}return Array.prototype.map.call(a,function(x){return("0"+x.toString(16)).slice(-2)}).join("")}
 function shareCount(){var m={};Object.keys(OPEN).forEach(function(t){(OPEN[t]||[]).forEach(function(v){if(v!==VID)m[v]=1})});return Object.keys(m).length}
-function unlocked(){try{if(localStorage.getItem("yobe_unl")==="1")return true}catch(e){}return !!(SH&&shareCount()>=SH.need)}
+function unlocked(){try{if(localStorage.getItem("yobe_unl")===String(wkNo()))return true}catch(e){}return !!(SH&&shareCount()>=SH.need)}
 function renderShare(){
   var box=$("#share");if(!SH||!SH.on||!SH.code){box.hidden=true;return}
-  var n=shareCount(),need=SH.need,ok=n>=need;if(ok){try{localStorage.setItem("yobe_unl","1")}catch(e){}}ok=ok||unlocked();
+  var n=shareCount(),need=SH.need,ok=n>=need;if(ok){try{localStorage.setItem("yobe_unl",String(wkNo()))}catch(e){}}ok=ok||unlocked();
   var dots="";for(var i=0;i<need;i++)dots+="<i class='"+(i<n||ok?"on":"")+"'>"+(i<n||ok?"✓":"")+"</i>";
   var off=SH.type==="pct"?SH.amount+"%":SH.amount+" جنيه";
   box.hidden=false;
   box.innerHTML="<h3>"+(ok?"كود الخصم اتفتح":"افتحي كود خصم "+off)+"</h3>"+
    (ok?"<p>استخدميه في السلة وهيتخصم "+off+" من الطلب.</p><div class='cdbox'><b id='dcode'>"+esc(SH.code)+"</b><button class='btn ghost' id='dcp' style='padding:8px 16px'>نسخ</button></div>"
       :"<p>شاركي لينكك الخاص مع "+need+" صحاب، وأول ما "+need+" أفراد مختلفين يفتحوه الكود بيظهر هنا.</p><div class='dots'>"+dots+"<span>"+n+" من "+need+"</span></div><div class='ctas'><button class='btn' id='dsh'>شاركي اللينك</button><button class='btn ghost' id='dcl'>انسخي اللينك</button></div><p style='font-size:12px'>كل مرة بتدوسي بيتعمل لينك جديد. اللينك بيتحسب لما حد غيرك يفتحه.</p>");
+  box.insertAdjacentHTML("beforeend","<p style='font-size:12px;color:var(--mut);margin:8px 0 0'>خصم جديد كل يوم جمعة · العرض الحالي لحد يوم الخميس.</p>");
   var cp=$("#dcp");if(cp)cp.onclick=function(){copyCode(SH.code,cp)};
   var sh=$("#dsh");if(sh)sh.onclick=function(){var u=newLink();if(!u)return;var d={title:"YOBE",text:"يوبي عامل عروض",url:u};if(navigator.share){navigator.share(d).catch(function(){})}else{window.open("https://wa.me/?text="+encodeURIComponent(d.text+"\n"+u),"_blank")}};
   var cl=$("#dcl");if(cl)cl.onclick=function(){var u=newLink();if(!u)return;try{navigator.clipboard.writeText(u);toast("اتنسخ لينك جديد")}catch(e){prompt("انسخي اللينك",u)}};
@@ -567,7 +569,7 @@ function renderShare(){
 function watchTok(t){if(!db)return;db.ref("yobe/share/opens/"+t).on("value",function(sn){OPEN[t]=Object.keys(sn.val()||{});renderShare()})}
 function newLink(){if(!db){toast("استني ثواني وجرّبي تاني");return ""}var t=rnd(8);db.ref("yobe/share/links/"+t).set({u:VID,ts:Date.now()}).catch(function(){});TOK.push(t);if(TOK.length>40)TOK=TOK.slice(-40);try{localStorage.setItem("yobe_tok",JSON.stringify(TOK))}catch(e){}watchTok(t);return location.origin+location.pathname+"?r="+t}
 function shareInit(){
-  db.ref("yobe/share/config").on("value",function(sn){var c=sn.val();SH=c?{on:!!c.on,code:String(c.code||""),type:c.type==="amt"?"amt":"pct",amount:+c.amount||0,need:Math.max(1,Math.min(10,+c.need||3))}:null;renderShare();if($("#ovC").classList.contains("on")&&!document.activeElement.matches("input,textarea"))openCart()});
+  db.ref("yobe/share/config").on("value",function(sn){var c=sn.val();SH=c?{on:!!c.on,code:wkCode(),type:"pct",amount:wkAmt(),need:5}:null;renderShare();if($("#ovC").classList.contains("on")&&!document.activeElement.matches("input,textarea"))openCart()});
   TOK.forEach(watchTok);
   var m=/[?&]r=([a-f0-9]{8,40})/.exec(location.search);
   if(m){var t=m[1];db.ref("yobe/share/links/"+t).once("value").then(function(sn){var l=sn.val();if(l&&l.u&&l.u!==VID)db.ref("yobe/share/opens/"+t+"/"+VID).set(Date.now()).catch(function(){})}).catch(function(){})}
