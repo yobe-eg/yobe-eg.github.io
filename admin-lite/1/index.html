@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>window.YB_ACC="yobe.admin@yobe.shop"</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ar" dir="rtl"><head><script>window.YB_ACC="yobe.admin@yobe.shop";window.YB_ACC2="amr@yobe.shop"</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>YOBE | لوحة التحكم (بدون صور)</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -62,12 +62,12 @@ var S=null,IMG={},db,CH={};
 var cfg=window.FIREBASE_CONFIG||{};
 if(!cfg.databaseURL)$("#setup").hidden=false;else{
  firebase.initializeApp(cfg);db=firebase.database();$("#login").hidden=false;
-var OWN={"yobe.admin@yobe.shop":"2JNFk2sOBEW4o8hyFsNfaOQFF4b2","yobe.admin2@yobe.shop":"k5HRPYFyMtR9wbzh4O3ofWsCbKg2"};
+var OWN={"yobe.admin@yobe.shop":"2JNFk2sOBEW4o8hyFsNfaOQFF4b2","yobe.admin2@yobe.shop":"k5HRPYFyMtR9wbzh4O3ofWsCbKg2","amr@yobe.shop":"80OgvYVMC5dTWt6ZfemjPe0wZNP2"};
 function devId(){var k="yobe_dev",v=localStorage.getItem(k);if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem(k,v)}return v}
 function hasId(v,id){for(var k in v)if(v[k]&&v[k].id===id)return true;return false}
 function devCheck(u){if(!OWN[u.email])return Promise.resolve(true);var id=devId(),ref=db.ref("yobe/devices/"+u.uid),oth=Object.keys(OWN).filter(function(e){return e!==u.email}).map(function(e){return db.ref("yobe/devices/"+OWN[e]).once("value")});return ref.once("value").then(function(s){var v=s.val()||{};if(hasId(v,id))return true;return Promise.all(oth).then(function(os){for(var i=0;i<os.length;i++)if(hasId(os[i].val()||{},id))return false;return db.ref("yobe/allow3").once("value").then(function(a){var sl=["d1"].concat(a.val()===true?["d2"]:[]),fr=sl.filter(function(k){return!v[k]})[0];if(!fr)return false;return ref.child(fr).set({id:id,ts:Date.now(),ua:navigator.userAgent.slice(0,80)}).then(function(){return true}).catch(function(){return false})})})})}
 function bad(m){$("#ler").textContent=m;firebase.auth().signOut()}
-firebase.auth().onAuthStateChanged(function(u){if(!u){$("#login").hidden=false;$("#app").hidden=true;$("#bar").hidden=true;return}if(window.YB_ACC?u.email!==window.YB_ACC:!!OWN[u.email]){bad("الإيميل أو الباسورد غلط.");return}devCheck(u).then(function(ok){if(!ok){bad("خطأ: الحساب ممتلئ");return}$("#login").hidden=true;$("#app").hidden=false;$("#bar").hidden=false;load()}).catch(function(){bad("حصلت مشكلة، جرّبي تاني.")})});
+firebase.auth().onAuthStateChanged(function(u){if(!u){$("#login").hidden=false;$("#app").hidden=true;$("#bar").hidden=true;return}if(window.YB_ACC?(u.email!==window.YB_ACC&&u.email!==window.YB_ACC2):!!OWN[u.email]){bad("الإيميل أو الباسورد غلط.");return}devCheck(u).then(function(ok){if(!ok){bad("خطأ: الحساب ممتلئ");return}$("#login").hidden=true;$("#app").hidden=false;$("#bar").hidden=false;load()}).catch(function(){bad("حصلت مشكلة، جرّبي تاني.")})});
  $("#lb").onclick=function(){$("#ler").textContent="";firebase.auth().signInWithEmailAndPassword((function(x){if(window.YB_ACC)return x.toLowerCase()==="yobe.admin"?window.YB_ACC:"x@yobe.shop";return x.indexOf("@")<0?x+"@yobe.shop":x})($("#le").value.trim()),$("#lp").value).catch(function(){$("#ler").textContent="الإيميل أو الباسورد غلط."})};
  $("#lp").addEventListener("keydown",function(e){if(e.key==="Enter")$("#lb").click()});
  $("#out").onclick=function(){firebase.auth().signOut()};
