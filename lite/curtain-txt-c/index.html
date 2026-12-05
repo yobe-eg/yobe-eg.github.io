@@ -412,9 +412,9 @@ function cardHtml(p,i){
    "<button class='hrt"+(FAV[p.id]?" on":"")+"' data-id='"+esc(p.id)+"' aria-label='مفضلة'>"+HEART+"</button>"+(out?"":"<button class='qa"+(inCart(p.id)?" on":"")+"' data-id='"+esc(p.id)+"' aria-label='أضيفي للسلة'>"+(inCart(p.id)?ICHK:ICART)+"</button>")+"</div><div class='cb'><p class='n'>"+esc(p.name)+"</p>"+(p.code?"<div class='cd'>"+esc(p.code)+"</div>":"")+"<div class='pr'>"+
    (pr==null?"<span class='p na'>السعر قريبًا</span>":"<span class='p'>"+pr+" جنيه</span>"+(sale?"<span class='o'>"+old+"</span>":""))+"</div>"+(out?"":"<div class='qrow'><button class='qb' data-id='"+esc(p.id)+"'>اشتري الآن</button><button class='qr' data-id='"+esc(p.id)+"'>احجزي بعربون</button></div>"+(sizeOk(p)?"<button class='qs' data-id='"+esc(p.id)+"'>📏 تظبيط المقاس</button>":""))+"</div></div>";
 }
-function setImg(el,src){return;if(!src)return;var im=el.querySelector("img");if(!im){im=document.createElement("img");im.alt="";im.decoding="async";el.insertBefore(im,el.firstChild)}
+function setImg(el,src){if(!src)return;var im=el.querySelector("img");if(!im){im=document.createElement("img");im.alt="";im.decoding="async";el.insertBefore(im,el.firstChild)}
  im.onload=function(){el.classList.add("ld")};im.src=src;if(im.complete&&im.naturalWidth)el.classList.add("ld");var y=el.querySelector(".y");if(y)y.style.display="none"}
-function loadImg(id,el){return;
+function loadImg(id,el){
   if(IMG[id]!==undefined){setImg(el,IMG[id]);return}
   if(!db)return;
   db.ref("yobe/img/"+id).once("value").then(function(sn){IMG[id]=sn.val()||"";setImg(el,IMG[id])}).catch(function(){});
