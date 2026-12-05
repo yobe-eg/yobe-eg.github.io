@@ -60,7 +60,7 @@ var S=null,IMG={},db,CH={};
 var cfg=window.FIREBASE_CONFIG||{};
 if(!cfg.databaseURL)$("#setup").hidden=false;else{
  firebase.initializeApp(cfg);db=firebase.database();$("#login").hidden=false;
-var OWN={"yobe.admin@yobe.shop":"2JNFk2sOBEW4o8hyFsNfaOQFF4b2","yobe.admin2@yobe.shop":"k5HRPYFyMtR9wbzh4O3ofWsCbKg2"};
+var OWN={"yobe.admin@yobe.shop":"2JNFk2sOBEW4o8hyFsNfaOQFF4b2","yobe.admin2@yobe.shop":"k5HRPYFyMtR9wbzh4O3ofWsCbKg2","amr@yobe.shop":"80OgvYVMC5dTWt6ZfemjPe0wZNP2"};
 function devId(){var k="yobe_dev",v=localStorage.getItem(k);if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem(k,v)}return v}
 function hasId(v,id){for(var k in v)if(v[k]&&v[k].id===id)return true;return false}
 function devCheck(u){if(!OWN[u.email])return Promise.resolve(true);var id=devId(),ref=db.ref("yobe/devices/"+u.uid),oth=Object.keys(OWN).filter(function(e){return e!==u.email}).map(function(e){return db.ref("yobe/devices/"+OWN[e]).once("value")});return ref.once("value").then(function(s){var v=s.val()||{};if(hasId(v,id))return true;return Promise.all(oth).then(function(os){for(var i=0;i<os.length;i++)if(hasId(os[i].val()||{},id))return false;return db.ref("yobe/allow3").once("value").then(function(a){var sl=["d1"].concat(a.val()===true?["d2"]:[]),fr=sl.filter(function(k){return!v[k]})[0];if(!fr)return false;return ref.child(fr).set({id:id,ts:Date.now(),ua:navigator.userAgent.slice(0,80)}).then(function(){return true}).catch(function(){return false})})})})}
