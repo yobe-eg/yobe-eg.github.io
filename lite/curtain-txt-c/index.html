@@ -112,7 +112,6 @@ main{max-width:1180px;margin:auto;padding:0 16px 40px;position:relative;z-index:
 .ph{aspect-ratio:3/4;background:linear-gradient(110deg,var(--bg2) 30%,var(--card) 50%,var(--bg2) 70%);background-size:200% 100%;animation:sh 1.6s linear infinite;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .ph.ld{animation:none;background:linear-gradient(160deg,var(--bg2),var(--card))}
 @keyframes sh{to{background-position:-200% 0}}
-.card .ph.ld{height:auto;aspect-ratio:3/4;min-height:180px}
 .ph img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .6s;opacity:0}
 .ph.ld img{opacity:1}
 .card:hover .ph img{transform:scale(1.07)}
@@ -234,7 +233,9 @@ footer{position:relative;z-index:2;border-top:1px solid var(--line);margin-top:2
 .ofit .ph,.collage{display:none!important}
 .ph .y{display:none!important}
 .cat{aspect-ratio:auto!important;min-height:84px;display:flex;align-items:flex-end}.card{padding-top:0}
-</style><style>.wfh{font-family:'Playfair Display',serif;letter-spacing:.32em;font-size:11px;color:var(--ac);opacity:.9;margin-top:4px}.flw{font-size:11px;letter-spacing:.22em;color:var(--mut);margin:0 0 10px}</style></head>
+</style><style>.wfh{font-family:'Playfair Display',serif;letter-spacing:.32em;font-size:11px;color:var(--ac);opacity:.9;margin-top:4px}.flw{font-size:11px;letter-spacing:.22em;color:var(--mut);margin:0 0 10px}.card .ph{display:block!important;aspect-ratio:3/4!important;min-height:0!important;height:auto!important;animation:none!important;background:transparent!important}
+.card .ph img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+</style></head>
 <body><div id="yi" aria-hidden="true"><div class="p l"><span>YO</span></div><div class="p r"><span>BE</span></div></div>
 <div id="prog"></div><div id="glow"></div>
 <div id="intro" role="button" aria-label="ادخل الموقع"><div class="nm">YOBE</div><div class="sub">WOMEN'S FASHION</div></div>
