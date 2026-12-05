@@ -145,7 +145,7 @@ function loadRes(){db.ref("yobe/reservations").on("value",function(sn){var v=sn.
  $$("#t-res img[data-z]").forEach(function(i){i.onclick=function(){$("#zi").src=i.src;$("#zoom").style.display="flex"}});
  $$("[data-ok]").forEach(function(b){b.onclick=function(){var k=b.dataset.ok;db.ref("yobe/reservations/"+k+"/status").set("confirmed").then(function(){wa(k)})}});
  $$("[data-wa]").forEach(function(b){b.onclick=function(){wa(b.dataset.wa)}});
- $$("[data-rm]").forEach(function(b){b.onclick=function(){if(confirm("تمسح الحجز ده؟"))db.ref("yobe/reservations/"+b.dataset.rm).remove()}});
+ $$("[data-rm]").forEach(function(b){b.onclick=function(){if(confirm("تمسح الحجز ده؟")){var rk=b.dataset.rm,rr=CH[rk]||{};db.ref("yobe/reservations/"+rk).remove();if(rr.shotKey)db.ref("yobe/shots/"+rr.shotKey).remove()}}});
 })}
 function wa(k){var r=CH[k];if(!r)return;var ph=String(r.phone).replace(/\D/g,"");if(ph.indexOf("0")===0)ph="20"+ph.slice(1);
  var m="أهلًا "+r.name+"، تم تأكيد حجزك من YOBE ✓\n"+r.product+" | مقاس "+r.size+" | لون "+r.color+"\n"+(r.mode==="full"?"المبلغ المدفوع كامل: ":"العربون المستلم: ")+r.deposit+" جنيه\nشكرًا ليكي.";
