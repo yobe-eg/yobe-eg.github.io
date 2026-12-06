@@ -682,7 +682,8 @@ var SUGG={};
 function suggest(p){if(SUGG[p.id])return SUGG[p.id];var k=kindOf(p),r=Math.random()<.65,second=r?"shoes":"bag",need={inner:["bottom",second],outer:["inner","bottom"],bottom:["inner",second],shoes:["inner","bottom"],bag:["inner","bottom"]}[k]||["inner","bottom"],out=[],used={};
  need.forEach(function(role){var q=pickRole(p,role,used);if(q){used[q.id]=1;out.push(q)}});
  if(out.length<2&&k!=="shoes"){var q=pickRole(p,"shoes",used);if(q&&out.indexOf(q)<0)out.push(q)}
- SUGG[p.id]=out;return out}
+ if(k==="outer"){var sh=pickRole(p,"shoes",{});if(sh)out=[sh]}
+ out=out.slice(0,1);SUGG[p.id]=out;return out}
 function bundDisc(){var f=CL().filter(function(c){return c.b&&c.price!=null}),ids={};f.forEach(function(c){ids[c.id]=1});if(Object.keys(ids).length<2||!FT.outfit.on)return 0;var t=f.reduce(function(a,c){return a+c.price*c.q},0);return Math.round(t*FT.outfit.disc/100)}
 function outfitHtml(p){if(!FT.outfit.on||p.badge==="out")return "";var sg=suggest(p);if(!sg.length||money(p.price)==null)return "";
  var tot=money(p.price)+sg.reduce(function(a,q){return a+money(q.price)},0),dc=Math.round(tot*FT.outfit.disc/100);
