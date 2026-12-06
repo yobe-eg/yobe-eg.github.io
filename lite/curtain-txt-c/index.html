@@ -326,6 +326,7 @@ footer{position:relative;z-index:2;border-top:1px solid var(--line);margin-top:2
 <div class="ov" id="ovW"><div class="sheet" id="shW"></div></div>
 <div class="ov" id="ovR"><div class="sheet" id="shR"></div></div>
 <div class="ov" id="ovF"><div class="sheet" id="shF"></div></div>
+<div class="ov" id="ovZ" style="z-index:200;background:rgba(0,0,0,.94)"><div id="zbx" style="position:absolute;inset:0;overflow:auto;display:flex;align-items:center;justify-content:center"><img id="zim" alt="" style="max-width:100vw;max-height:100vh;object-fit:contain;transition:transform .2s"></div><button id="zx" aria-label="إغلاق" style="position:absolute;top:14px;inset-inline-start:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:24px">×</button><button id="zz" aria-label="تكبير" style="position:absolute;top:14px;inset-inline-end:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:20px">🔍</button></div>
 <div id="toast"></div>
 
 <script>window.FIREBASE_CONFIG = {
@@ -377,6 +378,12 @@ var BUY=null;function CL(){return BUY||cart}
 function mkItem(p){return {k:p.id+"|"+sel.size+"|"+sel.color,id:p.id,code:p.code||"",name:p.name,size:sel.size,color:sel.color,price:money(p.price),q:1,b:0}}
 function closeOv(id,fromBack){if(id==="#ovC")BUY=null;if(!fromBack){layerOff(id);if(id==="#ovP")layerOff("#sz")}else if(id==="#ovP")layerOff("#sz");$(id).classList.remove("on");if(!document.querySelector(".ov.on"))document.body.classList.remove("lock")}
 ["#ovP","#ovC","#ovR","#ovF","#ovW","#ovQ"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===this)closeOv(id)})});
+
+(function(){var z=0,im=$("#zim"),bx=$("#zbx");function set(v){z=v;im.style.maxWidth=v?"250vw":"100vw";im.style.maxHeight=v?"250vh":"100vh";im.style.width=v?"200vw":"";im.style.height="";bx.style.alignItems=v?"flex-start":"center";bx.style.justifyContent=v?"flex-start":"center"}
+ window.openZoom=function(src){if(!src)return;im.src=src;set(0);openOv("#ovZ")};
+ $("#zx").onclick=function(){closeOv("#ovZ")};$("#zz").onclick=function(e){e.stopPropagation();set(z?0:1)};
+ bx.addEventListener("click",function(e){if(e.target===bx)closeOv("#ovZ")});
+ $("#shP").addEventListener("click",function(e){var ph=e.target.closest(".ph.big");if(!ph||e.target.closest("button"))return;var i=ph.querySelector("img");if(i&&i.src&&ph.classList.contains("ld"))openZoom(i.currentSrc||i.src)})})();
 (function(){var i=$("#intro"),done=false;function go(){if(done)return;done=true;i.classList.add("out");setTimeout(function(){i.remove()},50)}
  try{if(sessionStorage.getItem("yobe_i")){i.remove();return}sessionStorage.setItem("yobe_i","1")}catch(e){}
  i.addEventListener("click",go);setTimeout(go,3600)})();
@@ -458,10 +465,11 @@ function openProd(id,opt){
   bindSize(p);bindOutfit(p);
   if(opt&&opt.size&&$("#szb")){setTimeout(function(){$("#szb").click();setTimeout(function(){var z=$("#szp");if(z)z.scrollIntoView({block:"start",behavior:"smooth"})},250)},400)}
   function pick(box,key){$$(".opt",box).forEach(function(b){b.onclick=function(){$$(".opt",box).forEach(function(x){x.classList.remove("on")});b.classList.add("on");sel[key]=b.dataset.v}})}
+  function refreshSz(p){var u=$("#szu");if(u&&sizeKind(p,curSizes(p))==="shoe"){var v=u.value;u.innerHTML="<option value=''>مش عارفة</option>"+curSizes(p).map(function(x){return "<option>"+esc(x)+"</option>"}).join("");u.value=v}var z=$("#szp");if(z&&!z.hidden&&window.SZUPD)SZUPD()}
   function renderSizes(){var zs=colorSizes(p,(cs.indexOf(sel.color)<0?0:cs.indexOf(sel.color))),oz=$("#oz");if(!oz)return;oz.innerHTML=zs.map(function(x,i){return "<button class='opt"+(i?"":" on")+"' data-v='"+esc(x)+"'>"+esc(x)+"</button>"}).join("");sel.size=zs[0]||"";pick(oz,"size")}
   renderSizes();pick($("#oz"),"size");
   if($("#oc")){pick($("#oc"),"color");
-   $$("#oc .opt").forEach(function(b){b.addEventListener("click",function(){var i=cs.indexOf(b.dataset.v),k=colorImg(id,i<0?0:i),ph=$("#shP .ph");if(ph){ph.setAttribute("data-img",k);loadImg(k,ph)}renderSizes()})});
+   $$("#oc .opt").forEach(function(b){b.addEventListener("click",function(){var i=cs.indexOf(b.dataset.v),k=colorImg(id,i<0?0:i),ph=$("#shP .ph");if(ph){ph.setAttribute("data-img",k);loadImg(k,ph)}renderSizes();refreshSz(p)})});
    $$("#oc .csw").forEach(function(el){var k=el.dataset.csw,set=function(v){if(!v)return;el.style.backgroundImage="url('"+v+"')";el.classList.add('on2')};if(IMG[k])set(IMG[k]);else if(db)db.ref("yobe/img/"+k).once("value").then(function(sn){var v=sn.val();if(v){IMG[k]=v;set(v)}}).catch(function(){})})}
   $("#add").onclick=function(){addCart(p);closeOv("#ovP");toast("اتضافت للسلة")};
   $("#buy").onclick=function(){var it=mkItem(p);closeOv("#ovP");openCart([it])};
@@ -709,15 +717,16 @@ function bindSize(p){var b=$("#szb");if(!b)return;var sv={};try{sv=JSON.parse(lo
  $("#szh").value=sv.h||"";$("#szw").value=sv.w||"";$("#szu").value=sv.u||"";$("#szt").value=sv.t||"n";
  LCL["#sz"]=function(){var x=$("#szp");if(x)x.hidden=true};
  b.onclick=function(){var x=$("#szp");x.hidden=!x.hidden;if(!x.hidden){upd();layerOn("#sz")}else layerOff("#sz")};
+ window.SZUPD=function(){upd()};
  function upd(){var h=+$("#szh").value,w=+$("#szw").value,u=$("#szu").value,t=$("#szt").value;
   if(!(h>=130&&h<=210&&w>=30&&w<=200)){$("#szfig").innerHTML=girlSvg(1);$("#szr").innerHTML="<div class='note' style='text-align:center'>اكتبي طولك ووزنك وهيظهرلك المقاس.</div>";return}
   try{localStorage.setItem("yobe_sz",JSON.stringify({h:h,w:w,u:u,t:t}))}catch(e){}
   $("#szfig").innerHTML=girlSvg(bodyK(h,w),h);
   if(sizeKind(p,curSizes(p))==="shoe"){var av=(curSizes(p)).map(function(x){return parseFloat(x)}).filter(function(x){return x>0}),sc=36+(h-152)/4.6,uv=parseFloat(u);if(uv>0)sc=(sc+uv)/2;sc+=w>=80?.4:0;var bs=av[0];av.forEach(function(x){if(Math.abs(x-sc)<Math.abs(bs-sc))bs=x});var id0=Math.round(sc);
-   $("#szr").innerHTML="<div class='szr'><div class='rec'><span>المقاس المقترح</span><b>"+bs+"</b></div><div class='chips'>"+av.sort(function(a,b){return a-b}).map(function(x){return "<i"+(x===bs?" class='on'":"")+">"+x+"</i>"}).join("")+"</div>"+(Math.abs(bs-id0)>=1?"<div class='note'>أقرب مقاس متاح. المقاس المثالي ليكي حوالي "+id0+".</div>":"")+"<div class='note'>ده تقدير تقريبي بيعتمد على طولك ووزنك ومقاس شوزك المعتاد، والمقاس الفعلي ممكن يختلف حسب الموديل. لو متردّدة كلّمي المحل على واتساب.</div><button class='btn ghost' id='szs'>اختاري "+bs+"</button></div>";
+   $("#szr").innerHTML="<div class='szr'><div class='rec'><span>المقاس المقترح</span><b>"+bs+"</b></div><div class='chips'>"+av.sort(function(a,b){return a-b}).map(function(x){return "<i"+(x===bs?" class='on'":"")+">"+x+"</i>"}).join("")+"</div>"+(Math.abs(bs-id0)>=1?"<div class='note'>ده أقرب مقاس متاح في القطعة دي.</div>":"")+"<div class='note'>ده تقدير تقريبي بيعتمد على طولك ووزنك ومقاس شوزك المعتاد، والمقاس الفعلي ممكن يختلف حسب الموديل. لو متردّدة كلّمي المحل على واتساب.</div><button class='btn ghost' id='szs'>اختاري "+bs+"</button></div>";
    $("#szs").onclick=function(){var me=this;sel.size=String(bs);$$("#oz .opt").forEach(function(o){o.classList.toggle("on",parseFloat(o.dataset.v)===bs)});me.textContent="تم اختيار "+bs+" ✓";toast("تم اختيار "+bs)};return}
   var r=sizeCalc(h,w,u,t,curSizes(p));if(!r){$("#szr").innerHTML="";return}
-  $("#szr").innerHTML="<div class='szr'><div class='rec'><span>المقاس المقترح</span><b>"+r.size+"</b></div><div class='chips'>"+r.all.map(function(i){return "<i"+(SZL[i]===r.size?" class='on'":"")+">"+SZL[i]+"</i>"}).join("")+"</div>"+(r.exact?"":"<div class='note'>أقرب مقاس متاح. المقاس المثالي ليكي "+r.ideal+" وهو مش متاح في القطعة دي.</div>")+"<div class='note'>ده تقدير تقريبي بيعتمد على طولك ووزنك ومقاسك المعتاد، والمقاس الفعلي ممكن يختلف حسب القصّة. لو متردّدة كلّمي المحل على واتساب.</div><button class='btn ghost' id='szs'>اختاري "+r.size+"</button></div>";
+  $("#szr").innerHTML="<div class='szr'><div class='rec'><span>المقاس المقترح</span><b>"+r.size+"</b></div><div class='chips'>"+r.all.map(function(i){return "<i"+(SZL[i]===r.size?" class='on'":"")+">"+SZL[i]+"</i>"}).join("")+"</div>"+(r.exact?"":"<div class='note'>ده أقرب مقاس متاح في القطعة دي.</div>")+"<div class='note'>ده تقدير تقريبي بيعتمد على طولك ووزنك ومقاسك المعتاد، والمقاس الفعلي ممكن يختلف حسب القصّة. لو متردّدة كلّمي المحل على واتساب.</div><button class='btn ghost' id='szs'>اختاري "+r.size+"</button></div>";
   $("#szs").onclick=function(){var me=this;sel.size=r.size;$$("#oz .opt").forEach(function(o){o.classList.toggle("on",o.dataset.v.toUpperCase()===r.size)});me.textContent="تم اختيار "+r.size+" ✓";toast("تم اختيار "+r.size)}}
  ["szh","szw","szu","szt"].forEach(function(id){$("#"+id).addEventListener("input",upd);$("#"+id).addEventListener("change",upd)})}
 function applyRemote(v){
