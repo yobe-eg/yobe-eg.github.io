@@ -211,6 +211,10 @@ footer{position:relative;z-index:2;border-top:1px solid var(--line);margin-top:2
 .me svg{width:11px;height:11px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card{opacity:1;transform:none}}
 </style>
+<style id="catcyc">
+.cat .ph img.cyc{will-change:opacity}
+@media (prefers-reduced-motion:reduce){.cat .ph img{transition:none!important}}
+</style>
 </head>
 <body>
 <div id="prog"></div><div id="glow"></div>
@@ -361,8 +365,8 @@ var spy=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInte
 function render(){
   var secs=S.sections.filter(function(s){return !s.hidden});
   $("#chips").innerHTML=secs.map(function(s){return "<button class='chip' data-s='"+esc(s.id)+"'>"+esc(s.name)+"</button>"}).join("");
-  $("#catGrid").innerHTML=secs.map(function(s){var ps=secProducts(s.id),cover=ps.filter(function(p){return p.badge!=="out"})[0]||ps[0];
-    return "<div class='cat' data-s='"+esc(s.id)+"'><div class='ph' "+(cover?"data-img='"+esc(cover.id)+"'":"")+"><span class='y'>Y</span></div><div class='t'>"+esc(s.name)+"<small>"+ps.length+" قطعة</small></div></div>"}).join("");
+  $("#catGrid").innerHTML=secs.map(function(s){var ps=secProducts(s.id),cover=ps.filter(function(p){return p.badge!=="out"})[0]||ps[0],ids=(CYC_SECS[s.id]||CYC_NAMES.test(s.name||""))?ps.map(function(p){return p.id}).join(","):"";
+    return "<div class='cat' data-s='"+esc(s.id)+"' data-ids='"+esc(ids)+"'><div class='ph' "+(cover?"data-img='"+esc(cover.id)+"'":"")+"><span class='y'>Y</span></div><div class='t'>"+esc(s.name)+"<small>"+ps.length+" قطعة</small></div></div>"}).join("");
   var nw=allProducts().filter(function(p){return p.badge==="new"});
   $("#newin").style.display=nw.length?"":"none";
   $("#car").innerHTML=nw.map(function(p,i){return cardHtml(p,i)}).join("");
@@ -377,6 +381,52 @@ function render(){
   $$(".ph[data-img]").forEach(function(el){loadImg(el.dataset.img,el)});
   saveFav();
   if(window.doSearch&&$("#sq")&&$("#sq").value)doSearch();
+  catCycleStart();
+}
+var CYC_SECS={shoes:1,jackets:1,smxc0zo9l:1};var CYC_NAMES=/^(شوزات|جواكت|كوت)$/;
+var CATCYC={t:null,io:null};
+function catCycleStart(){
+  try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
+  if(!CATCYC.io)CATCYC.io=new IntersectionObserver(function(es){es.forEach(function(e){e.target._vis=e.isIntersecting})},{threshold:.05});
+  $$(".cat[data-ids]").forEach(function(t){
+    if(t._cyc)return;t._cyc=1;t._vis=true;t._i=0;t._next=Date.now()+Math.random()*2600;
+    try{CATCYC.io.observe(t)}catch(e){}
+  });
+  if(!CATCYC.t)CATCYC.t=setInterval(catCycleTick,700);
+}
+function catCycleTick(){
+  if(document.hidden)return;
+  var now=Date.now();
+  $$(".cat[data-ids]").forEach(function(t){
+    if(t._vis===false||now<t._next)return;
+    t._next=now+3600+Math.random()*900;
+    var ids=(t.getAttribute("data-ids")||"").split(",").filter(Boolean);
+    if(ids.length<2)return;
+    t._i=(t._i+1)%ids.length;
+    catCycleShow(t,ids[t._i]);
+  });
+}
+function catCycleShow(tile,id){
+  var ph=tile.querySelector(".ph");if(!ph)return;
+  var go=function(src){
+    if(!src)return;
+    var im=document.createElement("img");
+    im.alt="";im.decoding="async";im.className="cyc";im.style.opacity="0";
+    im.onload=function(){
+      ph.appendChild(im);
+      requestAnimationFrame(function(){requestAnimationFrame(function(){im.style.opacity="1"})});
+      Array.prototype.forEach.call(ph.querySelectorAll("img"),function(o){
+        if(o===im||o._out)return;o._out=1;o.style.opacity="0";
+        setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o)},900);
+      });
+      ph.classList.add("ld");
+      var y=ph.querySelector(".y");if(y)y.style.display="none";
+    };
+    im.src=src;
+  };
+  if(IMG[id]!==undefined){go(IMG[id]);return}
+  if(!db)return;
+  db.ref("yobe/img/"+id).once("value").then(function(sn){IMG[id]=sn.val()||"";go(IMG[id])}).catch(function(){});
 }
 function tilt(c){if(!matchMedia("(hover:hover) and (pointer:fine)").matches)return;
   c.addEventListener("pointermove",function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform="perspective(700px) rotateY("+(x*-6)+"deg) rotateX("+(y*6)+"deg) translateY(-3px)"});
