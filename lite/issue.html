@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>YOBE — العدد الأول</title>
+<meta name="description" content="YOBE بيت الموضة الحريمي — العدد الأول: لوكات كاملة من قطع المحل الحقيقية.">
+<meta name="theme-color" content="#f6f1ea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,500;0,800;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="issue.css">
+</head>
+<body>
+<div id="paper"></div>
+
+<header class="bar">
+  <a class="mark" href="#cover">YOBE</a>
+  <div class="bar-r">
+    <button class="ic" id="cartBtn" aria-label="السلة">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.2l1.8 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.3L20.5 7H6"/><circle cx="9.5" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/></svg>
+      <span class="badge" id="cartN">0</span>
+    </button>
+  </div>
+</header>
+
+<nav class="dots" id="dots" aria-label="صفحات العدد"></nav>
+
+<main id="pages">
+  <section class="pg cover" id="cover">
+    <div class="cover-in">
+      <div class="kicker">THE ISSUE — العدد الأول</div>
+      <h1 class="mast">YOBE</h1>
+      <div class="sub">WOMEN'S FASHION HOUSE</div>
+      <p class="lede">لوكات كاملة من قطع المحل الحقيقية. صفحة لكل لوك، والقطعة اللي تعجبك تفتحيها بمقاسها ولونها وسعرها.</p>
+      <div class="cover-cta">
+        <a class="btn" href="#look-1">افتحي العدد</a>
+        <a class="lnk" href="#shop">تسوّقي العدد كله</a>
+      </div>
+      <div class="strip" id="coverStrip"></div>
+    </div>
+    <div class="scroll-hint">اسحبي لفوق</div>
+  </section>
+  <div id="looks"></div>
+  <section class="pg shop" id="shop">
+    <div class="shop-in">
+      <div class="kicker">SHOP THE ISSUE</div>
+      <h2 class="h2">تسوّقي العدد</h2>
+      <p class="note">كل القطع اللي في العدد، بسعرها الحقيقي. دوسي على أي قطعة تختاري المقاس واللون.</p>
+      <div class="filters" id="filters"></div>
+      <div class="list" id="list"></div>
+      <div class="shop-foot">
+        <button class="btn wide" id="openCart">سلتي · <span id="cartN2">0</span> قطعة</button>
+        <a class="lnk" href="#cover">رجوع للغلاف</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div class="fmark">YOBE</div>
+    <div class="frow"><span>بيت الموضة الحريمي</span><span>01037667853 · 01112558000</span></div>
+    <div class="frow"><a href="https://wa.me/201112558000" target="_blank" rel="noopener">واتساب المحل</a><a href="https://wa.me/201067763081" target="_blank" rel="noopener">واتساب تاني</a></div>
+    <div class="copy">© <span id="yr">2026</span> YOBE — كل الحقوق محفوظة. تصميم وتطوير Amr Mohamed.</div>
+  </div>
+</footer>
+
+<div class="ov" id="ovP"><div class="sheet" id="shP"></div></div>
+<div class="ov" id="ovC"><div class="sheet" id="shC"></div></div>
+<div class="ov" id="ovR"><div class="sheet" id="shR"></div></div>
+<div id="toast"></div>
+
+<script src="issue.js"></script>
+</body>
+</html>
