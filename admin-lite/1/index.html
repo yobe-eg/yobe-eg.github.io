@@ -33,7 +33,7 @@ button.g{background:none;border:1px solid #55555c;color:#f1ece0}button.d{backgro
 </style></head><body><div class="w">
 <a class="so" href="https://yobe-eg.github.io/shop/" target="_blank" rel="noopener">فتح الموقع ↗</a>
 <h1>YOBE · لوحة التحكم</h1>
-<div style="font-size:11px;opacity:.5;margin:-6px 0 10px">نسخة ٥/١٢ · ١٣:٢٨</div>
+<div style="font-size:11px;opacity:.5;margin:-6px 0 10px">نسخة ٥/١٢ · ١١:٥٨ (حماية الحفظ)</div>
 <div id="setup" class="card" hidden>الربط مع قاعدة البيانات مش متظبط.</div>
 <div id="login" class="card" hidden><h2>دخول</h2><input id="le" type="text" autocapitalize="none" placeholder="الإيميل" autocomplete="username"><input id="lp" type="password" placeholder="الباسورد" autocomplete="current-password"><button id="lb">دخول</button> <span class="er" id="ler"></span></div>
 <div id="app" hidden>
@@ -81,9 +81,12 @@ firebase.auth().onAuthStateChanged(function(u){if(!u){$("#login").hidden=false;$
  $("#out").onclick=function(){firebase.auth().signOut()};
 }
 $$("#tabs button[data-t]").forEach(function(b){b.onclick=function(){collect();$$("#tabs button[data-t]").forEach(function(x){x.classList.remove("on")});b.classList.add("on");["prod","secs","res","set"].forEach(function(t){$("#t-"+t).hidden=t!==b.dataset.t});$("#bar").hidden=b.dataset.t==="res";$("#q").hidden=b.dataset.t!=="prod"}});
+function restURL(path){return db.ref(path).toString().replace(/\/$/,"")+".json?ts="+Date.now()}
+var LOADED_TS=0;
+function freshState(){return fetch(restURL("shop/state"),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()}).catch(function(){return db.ref("shop/state").once("value").then(function(sn){return sn.val()})})}
 function load(){
- db.ref("shop/state").once("value").then(function(sn){var v=sn.val();
-  if(v&&v.sections&&v.products){S={sections:arr(v.sections),products:v.products,terms:v.terms||DEFAULT_TERMS,feat:v.feat||null};Object.keys(S.products).forEach(function(k){var p=S.products[k];p.sizes=arr(p.sizes);p.colors=arr(p.colors);p.csizes=Array.isArray(p.csizes)?p.csizes:[]})}else S=defaults();
+ freshState().then(function(v){
+  if(v&&v.sections&&v.products){S={sections:arr(v.sections),products:v.products,terms:v.terms||DEFAULT_TERMS,feat:v.feat||null,site:v.site||null};LOADED_TS=v.updatedAt||0;Object.keys(S.products).forEach(function(k){var p=S.products[k];p.sizes=arr(p.sizes);p.colors=arr(p.colors);p.csizes=Array.isArray(p.csizes)?p.csizes:[]})}else{S=defaults();LOADED_TS=0}
   return db.ref("shop/img").once("value")}).then(function(sn){IMG=sn.val()||{};ensureCodes();return db.ref("shop/share/config").once("value")}).then(function(cs){var c=cs.val();SHC=c||{on:true,code:"YB"+Math.random().toString(36).slice(2,8).toUpperCase().replace(/[^A-Z0-9]/g,"K"),type:"pct",amount:10,need:3};render();loadRes()}).catch(function(){alert("حصلت مشكلة في قراءة البيانات.")});
 }
 
@@ -145,9 +148,11 @@ var SI=S.site||{},F=S.feat||{},FW=F.wheel||{},FO=F.outfit||{},FS=F.size||{},nv=f
  if($("#cpb"))$("#cpb").onclick=function(){var n=$("#np").value;if(n.length<6){alert("الباسورد لازم 6 حروف على الأقل");return}reauth($("#cp2").value).then(function(u){return u.updatePassword(n)}).then(function(){$("#sm").textContent="الباسورد اتغيّر ✓"}).catch(function(){alert("مقدرتش أغيّر الباسورد. اتأكد من الباسورد الحالي.")})};
 }
 function flash(t){$("#msg").textContent=t;setTimeout(function(){$("#msg").textContent=""},4000)}
-$("#save").onclick=function(){collect();var seen={},dup="";Object.keys(S.products).forEach(function(k){var c=S.products[k].code;if(!c)return;if(seen[c])dup=c;seen[c]=1});if(dup){alert("الكود "+dup+" مكرر. غيّره لأن كل قطعة لازم يكون ليها كود مختلف.");return}var st={sections:S.sections,products:{},terms:S.terms,feat:S.feat||null,site:S.site||null,updatedAt:Date.now()};
+$("#save").onclick=function(){ if(SAVING)return; SAVING=1; fetch(restURL("shop/state"),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("http");return r.json()}).then(function(v){ SAVING=0; var live=(v&&v.updatedAt)||0;  if(LOADED_TS&&live&&live!==LOADED_TS){alert("في حد حفظ على الموقع بعد ما فتحت الصفحة دي. عشان ما نضيّعش شغل حد، اعمل تحديث للصفحة (Reload) وشوف آخر نسخة، وبعدين احفظ.");return}  doSave() }).catch(function(){ SAVING=0; alert("مش قادر أتأكد إن الصفحة دي على آخر نسخة من الموقع. اعمل تحديث للصفحة (Reload) وحاول تحفظ تاني.") })};
+var SAVING=0;
+function doSave(){collect();var seen={},dup="";Object.keys(S.products).forEach(function(k){var c=S.products[k].code;if(!c)return;if(seen[c])dup=c;seen[c]=1});if(dup){alert("الكود "+dup+" مكرر. غيّره لأن كل قطعة لازم يكون ليها كود مختلف.");return}var st={sections:S.sections,products:{},terms:S.terms,feat:S.feat||null,site:S.site||null,updatedAt:Date.now()};
  Object.keys(S.products).forEach(function(k){var p=S.products[k];st.products[k]={sec:p.sec,name:p.name,price:p.price===""?"":p.price,badge:p.badge,sizes:p.sizes,colors:p.colors,csizes:(p.csizes||[]).slice(0,p.colors.length),ord:p.ord||0,hidden:!!p.hidden,code:p.code||""}});
- $("#msg").textContent="بيحفظ...";db.ref("shop/state").set(st).then(function(){return db.ref("shop/share/config").set(SHC)}).then(function(){flash("اتحفظ ✓ بيظهر على المواقع خلال ثواني")}).catch(function(){$("#msg").textContent="";alert("الحفظ مرفوض.")})};
+ $("#msg").textContent="بيحفظ...";db.ref("shop/state").set(st).then(function(){return db.ref("shop/share/config").set(SHC)}).then(function(){LOADED_TS=st.updatedAt;flash("اتحفظ ✓ بيظهر على المواقع خلال ثواني")}).catch(function(){$("#msg").textContent="";alert("الحفظ مرفوض.")})};
 /* reservations */
 function loadRes(){db.ref("shop/reservations").on("value",function(sn){var v=sn.val()||{},ids=Object.keys(v).sort(function(a,b){return v[b].ts-v[a].ts});
  var n=ids.filter(function(k){return v[k].status==="new"}).length;$("#rc").textContent=n?"("+n+")":"";
