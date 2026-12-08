@@ -152,6 +152,7 @@ $("#save").onclick=function(){ if(SAVING)return; SAVING=1; fetch(restURL("shop/s
 var SAVING=0;
 function doSave(){collect();var seen={},dup="";Object.keys(S.products).forEach(function(k){var c=S.products[k].code;if(!c)return;if(seen[c])dup=c;seen[c]=1});if(dup){alert("الكود "+dup+" مكرر. غيّره لأن كل قطعة لازم يكون ليها كود مختلف.");return}var st={sections:S.sections,products:{},terms:S.terms,feat:S.feat||null,site:S.site||null,updatedAt:Date.now()};
  Object.keys(S.products).forEach(function(k){var p=S.products[k];st.products[k]={sec:p.sec,name:p.name,price:p.price===""?"":p.price,badge:p.badge,sizes:p.sizes,colors:p.colors,csizes:(p.csizes||[]).slice(0,p.colors.length),ord:p.ord||0,hidden:!!p.hidden,code:p.code||""}});
+ Object.keys(S.products).forEach(function(k){var p=S.products[k];if(p.gal&&p.gal.length)st.products[k].gal=p.gal});
  $("#msg").textContent="بيحفظ...";db.ref("shop/state").set(st).then(function(){return db.ref("shop/share/config").set(SHC)}).then(function(){LOADED_TS=st.updatedAt;flash("اتحفظ ✓ بيظهر على المواقع خلال ثواني")}).catch(function(){$("#msg").textContent="";alert("الحفظ مرفوض.")})};
 /* reservations */
 function loadRes(){db.ref("shop/reservations").on("value",function(sn){var v=sn.val()||{},ids=Object.keys(v).sort(function(a,b){return v[b].ts-v[a].ts});
