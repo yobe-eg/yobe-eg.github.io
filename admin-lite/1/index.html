@@ -132,7 +132,7 @@ function bindCard(c){var id=c.dataset.id;
    var db2=$(".cvd",row);if(db2)db2.onclick=function(){if(!confirm("تمسح صورة اللون ده؟"))return;delete IMG[key];delete PREV[key];delete HAS[key];delete THUMB[key];db.ref("shop/img/"+key).remove().then(function(){collect();renderProd()})};
   });
 }
-function ninAdd(){var sel=document.getElementById("nin-pick");var id=sel?sel.value:"";if(!id)return;collect();if(!S.products[id])return;S.products[id].badge="new";if(!S.feat)S.feat={};if(!S.feat.newin)S.feat.newin={on:true};S.feat.newin.on=true;renderProd();flash("اتضافت في «وصل حديثًا» — اضغط حفظ التعديلات")}
+function ninAdd(id){if(id&&typeof id!=="string")id="";if(!id){var sel=document.getElementById("nin-pick");id=sel?sel.value:""}if(!id)return;collect();if(!S.products[id])return;S.products[id].badge="new";if(!S.feat)S.feat={};if(!S.feat.newin)S.feat.newin={on:true};S.feat.newin.on=true;renderProd();flash("اتضافت في «وصل حديثًا» — اضغط حفظ التعديلات")}
 function ninDel(id){collect();if(S.products[id])S.products[id].badge="avail";renderProd();flash("اتشالت من «وصل حديثًا» — اضغط حفظ التعديلات")}
 function ninBlockHtml(){
  var nwIds=Object.keys(S.products).filter(function(k){return S.products[k].badge==="new"}).sort(function(x,y){return(S.products[x].ord||0)-(S.products[y].ord||0)});
@@ -142,17 +142,42 @@ function ninBlockHtml(){
  var rows=nwIds.length?nwIds.map(function(k){var p=S.products[k];return "<div class='cvr'><span class='cvn'>"+esc((p.code||"")+" — "+p.name)+"</span><button class='d s' data-nindel='"+esc(k)+"'>شيل</button></div>"}).join(""):"<div class='mut'>مفيش قطع في القسم دلوقتي.</div>";
  return "<div class='card' style='border:1px solid #46d17b'><h2 style='margin:0 0 6px'>وصل حديثًا 🆕 <small style='font-weight:400;font-size:13px;color:#9a9aa2'>"+nwIds.length+" قطعة</small></h2>"+
  "<div class='mut' style='margin-bottom:8px'>"+(ninOn?"ظاهر على الموقع دلوقتي.":"مقفول من الإعدادات — بيتفتح لوحده أول ما تضيف قطعة.")+"</div>"+
- "<div class='r'><input id='nin-q' placeholder='دور بالكود أو الاسم' style='max-width:190px'><select id='nin-pick' style='flex:1'>"+opts+"</select><button class='g' data-ninadd='1'>ضيف للقسم</button></div>"+
+ "<div class='r'><input id='nin-q' placeholder='اكتب الكود أو الاسم' style='flex:1'><span id='nin-cnt' class='mut' style='min-width:76px;text-align:center'></span></div>"+
+ "<div id='nin-sug'></div>"+
+ "<div class='r' style='margin-top:8px'><select id='nin-pick' style='flex:1'>"+opts+"</select><button class='g' data-ninadd='1'>ضيف للقسم</button></div>"+
  "<div id='nin-list' style='margin-top:10px'>"+rows+"</div>"+
  "<div class='mut' style='margin-top:8px'>الضيف والشيل بيتطبقوا لما تضغط «حفظ التعديلات».</div></div>";
 }
 function bindNin(host){
- var b=host.querySelector("[data-ninadd]");if(b)b.onclick=ninAdd;
+ var b=host.querySelector("[data-ninadd]");if(b)b.onclick=function(){ninAdd()};
  $$("[data-nindel]",host).forEach(function(x){x.onclick=function(){ninDel(x.getAttribute("data-nindel"))}});
+ var s=document.getElementById("nin-pick");
+ if(s&&!s._all)s._all=[].slice.call(s.options).map(function(o){return{v:o.value,t:o.textContent}});
  var q=document.getElementById("nin-q");
- if(q)q.oninput=function(){var v=this.value.trim().toLowerCase();$$("#nin-pick option").forEach(function(o){o.hidden=!!v&&o.textContent.toLowerCase().indexOf(v)<0})};
+ if(q)q.oninput=function(){ninFilter(this.value);ninSug(this.value)};
+ if(q)q.onkeydown=function(e){if(e.key!=="Enter")return;e.preventDefault();var v=this.value.trim().toLowerCase();if(!v)return;
+  var hit=Object.keys(S.products).filter(function(k){return(S.products[k].code||"").toLowerCase()===v});
+  if(hit.length===1){ninAdd(hit[0]);return}
+  var bx=document.getElementById("nin-sug");if(bx)bx.innerHTML="<div class='mut' style='color:#ff6b6b;padding:6px 0'>المنتج مش موجود</div>"};
 }
+function ninFilter(v){var s=document.getElementById("nin-pick");if(!s||!s._all)return;var q=(v||"").trim().toLowerCase();
+ var m=s._all.filter(function(o){return !q||o.t.toLowerCase().indexOf(q)>=0});
+ s.innerHTML=m.length?m.map(function(o){return"<option value='"+esc(o.v)+"'>"+esc(o.t)+"</option>"}).join(""):"<option value=''>مفيش نتيجة</option>";
+ var c=document.getElementById("nin-cnt");if(c)c.textContent=q?(m.length+" نتيجة"):""}
+function ninSug(v){var box=document.getElementById("nin-sug");if(!box)return;var q=(v||"").trim().toLowerCase();box.innerHTML="";if(!q)return;
+ var keys=Object.keys(S.products);
+ var ex=keys.filter(function(k){return(S.products[k].code||"").toLowerCase()===q});
+ var pr=keys.filter(function(k){var c=(S.products[k].code||"").toLowerCase();return c&&c.indexOf(q)===0&&ex.indexOf(k)<0});
+ var nm=keys.filter(function(k){return(S.products[k].name||"").toLowerCase().indexOf(q)>=0&&ex.indexOf(k)<0&&pr.indexOf(k)<0});
+ var list=ex.concat(pr).concat(nm).slice(0,5);
+ if(!list.length){box.innerHTML="<div class='mut' style='color:#ff6b6b;padding:6px 0'>المنتج مش موجود</div>";return}
+ box.innerHTML=list.map(function(k){var p=S.products[k],isNew=p.badge==="new";
+  return"<div class='cvr' style='margin-top:6px'><span class='cvn'>"+esc((p.code||"بدون كود")+" — "+p.name)+(isNew?" · في القسم":"")+"</span>"+
+  (isNew?"<span class='mut' style='padding:7px 10px'>موجود في القسم</span>":"<button class='g' data-ninaddid='"+esc(k)+"'>أضف</button>")+"</div>"}).join("");
+ $$("[data-ninaddid]",box).forEach(function(b){b.onclick=function(){ninAdd(b.getAttribute("data-ninaddid"))}})}
+var RPGEN=0;
 function renderProd(){
+ var gen=++RPGEN;
  var host=$("#t-prod");host.innerHTML="";
  var blocks=[];
  blocks.push({nin:1,h:ninBlockHtml()});
@@ -163,6 +188,7 @@ function renderProd(){
  });
  var i=0,BATCH=18;
  function step(){
+  if(gen!==RPGEN)return;
   var end=Math.min(i+BATCH,blocks.length),html="";
   for(var j=i;j<end;j++)html+=blocks[j].h;
   var t=document.createElement("div");t.innerHTML=html;
@@ -170,7 +196,7 @@ function renderProd(){
   for(var j=i;j<end;j++){var b=blocks[j];if(b.id){var c=host.querySelector(".card[data-id='"+b.id+"']");if(c)bindCard(c)}else if(b.add){var bt=host.querySelector("[data-add='"+b.add+"']");if(bt)bt.onclick=addHandler(b.add)}else if(b.nin)bindNin(host)}
   watchThumbs(host);
   i=end;
-  if(i<blocks.length)setTimeout(step,0);else{try{filt()}catch(e){}saveCache()}
+  if(i<blocks.length)setTimeout(step,0);else if(gen===RPGEN){try{filt()}catch(e){}saveCache()}
  }
  step();
 }
@@ -178,7 +204,7 @@ function compress(file,max,q){return new Promise(function(res,rej){var r=new Fil
 function split(v){return v.split(/[,،]/).map(function(x){return x.trim()}).filter(Boolean)}
 function collect(){
  if(!S)return;
- $$("#t-prod .card").forEach(function(c){var p=S.products[c.dataset.id];if(!p)return;p.name=$(".pn",c).value.trim()||p.name;var pr=$(".pp",c).value.trim();p.price=pr===""?"":+pr;p.badge=$(".pb",c).value;p.sizes=split($(".pz",c).value);p.colors=split($(".pc",c).value);var _rz=$$(".cvz",c).map(function(x){return x.value.trim()}),_cs=[];for(var _q=1;_q<p.colors.length;_q++)_cs[_q]=_rz[_q-1]||"";_cs[0]="";p.csizes=_cs;p.sec=$(".ps",c).value;p.code=($(".pcode",c).value||"").trim().toUpperCase().replace(/\s+/g,"");p.hidden=$(".ph",c).checked})
+ var _seen={};$$("#t-prod .card").forEach(function(c){var _id=c.dataset.id;if(!_id||_seen[_id])return;_seen[_id]=1;var p=S.products[_id];if(!p)return;p.name=$(".pn",c).value.trim()||p.name;var pr=$(".pp",c).value.trim();p.price=pr===""?"":+pr;p.badge=$(".pb",c).value;p.sizes=split($(".pz",c).value);p.colors=split($(".pc",c).value);var _rz=$$(".cvz",c).map(function(x){return x.value.trim()}),_cs=[];for(var _q=1;_q<p.colors.length;_q++)_cs[_q]=_rz[_q-1]||"";_cs[0]="";p.csizes=_cs;p.sec=$(".ps",c).value;p.code=($(".pcode",c).value||"").trim().toUpperCase().replace(/\s+/g,"");p.hidden=$(".ph",c).checked})
  $$("#t-secs .row").forEach(function(r,i){var s=S.sections[+r.dataset.i];if(!s)return;s.name=$(".sn",r).value.trim()||s.name;s.hidden=$(".sh",r).checked});
  if($("#sh-code")){SHC={on:$("#sh-on").checked,code:$("#sh-code").value.trim().toUpperCase().replace(/\s+/g,""),type:$("#sh-type").value,amount:+$("#sh-amt").value||0,need:Math.max(1,Math.min(10,+$("#sh-need").value||3)),weekly:!!($("#sh-wk")&&$("#sh-wk").checked)}}
  if($("#ft-wd")){var N=function(id,d){var x=$(id).value;return x===""||isNaN(+x)?d:Math.max(0,+x)};S.feat={wheel:{on:$("#ft-won").checked,days:N("#ft-wd",7),valid:Math.max(1,N("#ft-wv",3)),w5:N("#ft-w5",45),w10:N("#ft-w10",20),ws:N("#ft-ws",35)},outfit:{on:$("#ft-oon").checked,disc:Math.min(50,N("#ft-od",10))},size:{on:$("#ft-son").checked},newin:{on:$("#ft-nin")?$("#ft-nin").checked:true}}}
