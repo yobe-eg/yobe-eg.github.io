@@ -104,7 +104,7 @@ function load(){
   if(v&&v.sections&&v.products){var t=v.updatedAt||0;if(!PAINTED||t!==LOADED_TS){applyRemote(v);try{render();PAINTED=1}catch(e){}}}
   else if(!PAINTED){S=defaults();LOADED_TS=0;try{render();PAINTED=1}catch(e){}}
   return loadHas()
- }).then(function(){loadRes();watchThumbs(document);setTimeout(saveCache,1500)}).catch(function(){if(!PAINTED)alert("حصلت مشكلة في قراءة البيانات.")});
+ }).then(function(){loadRes();try{collect();renderProd()}catch(e){}watchThumbs(document);setTimeout(saveCache,1500)}).catch(function(){if(!PAINTED)alert("حصلت مشكلة في قراءة البيانات.")});
 }
 var SHC=null;
 var LET={jackets:"J",puffer:"P",sweats:"W",jeans:"D",pants:"T",bodies:"B",tracks:"K",shirts:"H",shoes:"F",bags:"G",blouses:"L"};
