@@ -82,12 +82,12 @@ firebase.auth().onAuthStateChanged(function(u){if(!u){$("#login").hidden=false;$
 }
 $$("#tabs button[data-t]").forEach(function(b){b.onclick=function(){collect();$$("#tabs button[data-t]").forEach(function(x){x.classList.remove("on")});b.classList.add("on");["prod","secs","res","set"].forEach(function(t){$("#t-"+t).hidden=t!==b.dataset.t});$("#bar").hidden=b.dataset.t==="res";$("#q").hidden=b.dataset.t!=="prod"}});
 function restURL(path){return db.ref(path).toString().replace(/\/$/,"")+".json?ts="+Date.now()}
-var LOADED_TS=0;
+var LOADED_TS=0,SRV=null;
 function freshState(){return fetch(restURL("shop/state"),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()}).catch(function(){return db.ref("shop/state").once("value").then(function(sn){return sn.val()})})}
-var CKEY="yobe_admin_cache_v3";
+var CKEY="yobe_admin_cache_v4";
 function normProd(p){p.sizes=arr(p.sizes);p.colors=arr(p.colors);p.csizes=Array.isArray(p.csizes)?p.csizes:[]}
-function applyRemote(v){S={sections:arr(v.sections),products:v.products,terms:v.terms||DEFAULT_TERMS,feat:v.feat||null,site:v.site||null};LOADED_TS=v.updatedAt||0;Object.keys(S.products).forEach(function(k){normProd(S.products[k])});try{ensureCodes()}catch(e){}}
-function saveCache(){try{var t={},n=0;Object.keys(THUMB).forEach(function(k){if(n++<250)t[k]=THUMB[k]});localStorage.setItem(CKEY,JSON.stringify({ts:LOADED_TS,st:S,has:HAS,thumbs:t}))}catch(e){try{localStorage.removeItem(CKEY)}catch(_){}}}
+function applyRemote(v){S={sections:arr(v.sections),products:v.products,terms:v.terms||DEFAULT_TERMS,feat:v.feat||null,site:v.site||null};SRV=JSON.parse(JSON.stringify(S));LOADED_TS=v.updatedAt||0;Object.keys(S.products).forEach(function(k){normProd(S.products[k])});try{ensureCodes()}catch(e){}}
+function saveCache(){try{if(!SRV)return;var t={},n=0;Object.keys(THUMB).forEach(function(k){if(n++<250)t[k]=THUMB[k]});localStorage.setItem(CKEY,JSON.stringify({ts:LOADED_TS,st:SRV,has:HAS,thumbs:t}))}catch(e){try{localStorage.removeItem(CKEY)}catch(_){}}}
 function readCache(){try{var c=JSON.parse(localStorage.getItem(CKEY)||"null");return (c&&c.st&&c.st.products)?c:null}catch(e){return null}}
 function loadHas(){return fetch(db.ref("shop/img").toString()+".json?shallow=true",{cache:"no-store"}).then(function(r){return r.json()}).then(function(o){HAS=o||{};saveCache()}).catch(function(){})}
 var TQ=[],TBUSY=0;
@@ -240,7 +240,7 @@ $("#save").onclick=function(){ if(SAVING)return; SAVING=1; fetch(restURL("shop/s
 var SAVING=0;
 function doSave(){collect();var seen={},dup="";Object.keys(S.products).forEach(function(k){var c=S.products[k].code;if(!c)return;if(seen[c])dup=c;seen[c]=1});if(dup){alert("الكود "+dup+" مكرر. غيّره لأن كل قطعة لازم يكون ليها كود مختلف.");return}var st={sections:S.sections,products:{},terms:S.terms,feat:S.feat||null,site:S.site||null,updatedAt:Date.now()};
  Object.keys(S.products).forEach(function(k){var p=S.products[k];st.products[k]={sec:p.sec,name:p.name,price:p.price===""?"":p.price,badge:p.badge,sizes:p.sizes,colors:p.colors,csizes:(p.csizes||[]).slice(0,p.colors.length),ord:p.ord||0,hidden:!!p.hidden,code:p.code||""}});
- $("#msg").textContent="بيحفظ...";db.ref("shop/state").set(st).then(function(){return db.ref("shop/share/config").set(SHC)}).then(function(){LOADED_TS=st.updatedAt;flash("اتحفظ ✓ بيظهر على المواقع خلال ثواني")}).catch(function(){$("#msg").textContent="";alert("الحفظ مرفوض.")})};
+ $("#msg").textContent="بيحفظ...";db.ref("shop/state").set(st).then(function(){return db.ref("shop/share/config").set(SHC)}).then(function(){LOADED_TS=st.updatedAt;SRV=JSON.parse(JSON.stringify({sections:st.sections,products:st.products,terms:st.terms,feat:st.feat,site:st.site}));try{saveCache()}catch(e){}flash("اتحفظ ✓ بيظهر على المواقع خلال ثواني")}).catch(function(){$("#msg").textContent="";alert("الحفظ مرفوض.")})};
 /* reservations */
 function loadRes(){db.ref("shop/reservations").on("value",function(sn){var v=sn.val()||{},ids=Object.keys(v).sort(function(a,b){return v[b].ts-v[a].ts});
  var n=ids.filter(function(k){return v[k].status==="new"}).length;$("#rc").textContent=n?"("+n+")":"";
