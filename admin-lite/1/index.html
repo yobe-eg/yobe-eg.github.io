@@ -132,9 +132,30 @@ function bindCard(c){var id=c.dataset.id;
    var db2=$(".cvd",row);if(db2)db2.onclick=function(){if(!confirm("تمسح صورة اللون ده؟"))return;delete IMG[key];delete PREV[key];delete HAS[key];delete THUMB[key];db.ref("shop/img/"+key).remove().then(function(){collect();renderProd()})};
   });
 }
+function ninAdd(){var sel=document.getElementById("nin-pick");var id=sel?sel.value:"";if(!id)return;collect();if(!S.products[id])return;S.products[id].badge="new";if(!S.feat)S.feat={};if(!S.feat.newin)S.feat.newin={on:true};S.feat.newin.on=true;renderProd();flash("اتضافت في «وصل حديثًا» — اضغط حفظ التعديلات")}
+function ninDel(id){collect();if(S.products[id])S.products[id].badge="avail";renderProd();flash("اتشالت من «وصل حديثًا» — اضغط حفظ التعديلات")}
+function ninBlockHtml(){
+ var nwIds=Object.keys(S.products).filter(function(k){return S.products[k].badge==="new"}).sort(function(x,y){return(S.products[x].ord||0)-(S.products[y].ord||0)});
+ var others=Object.keys(S.products).filter(function(k){return S.products[k].badge!=="new"}).map(function(k){var p=S.products[k];return {id:k,t:((p.code||"")+" — "+p.name)}}).sort(function(a,b){return a.t.localeCompare(b.t,"ar")});
+ var ninOn=!!(S.feat&&S.feat.newin&&S.feat.newin.on!==false);
+ var opts=others.map(function(o){return "<option value='"+esc(o.id)+"'>"+esc(o.t)+"</option>"}).join("");
+ var rows=nwIds.length?nwIds.map(function(k){var p=S.products[k];return "<div class='cvr'><span class='cvn'>"+esc((p.code||"")+" — "+p.name)+"</span><button class='d s' data-nindel='"+esc(k)+"'>شيل</button></div>"}).join(""):"<div class='mut'>مفيش قطع في القسم دلوقتي.</div>";
+ return "<div class='card' style='border:1px solid #46d17b'><h2 style='margin:0 0 6px'>وصل حديثًا 🆕 <small style='font-weight:400;font-size:13px;color:#9a9aa2'>"+nwIds.length+" قطعة</small></h2>"+
+ "<div class='mut' style='margin-bottom:8px'>"+(ninOn?"ظاهر على الموقع دلوقتي.":"مقفول من الإعدادات — بيتفتح لوحده أول ما تضيف قطعة.")+"</div>"+
+ "<div class='r'><input id='nin-q' placeholder='دور بالكود أو الاسم' style='max-width:190px'><select id='nin-pick' style='flex:1'>"+opts+"</select><button class='g' data-ninadd='1'>ضيف للقسم</button></div>"+
+ "<div id='nin-list' style='margin-top:10px'>"+rows+"</div>"+
+ "<div class='mut' style='margin-top:8px'>الضيف والشيل بيتطبقوا لما تضغط «حفظ التعديلات».</div></div>";
+}
+function bindNin(host){
+ var b=host.querySelector("[data-ninadd]");if(b)b.onclick=ninAdd;
+ $$("[data-nindel]",host).forEach(function(x){x.onclick=function(){ninDel(x.getAttribute("data-nindel"))}});
+ var q=document.getElementById("nin-q");
+ if(q)q.oninput=function(){var v=this.value.trim().toLowerCase();$$("#nin-pick option").forEach(function(o){o.hidden=!!v&&o.textContent.toLowerCase().indexOf(v)<0})};
+}
 function renderProd(){
  var host=$("#t-prod");host.innerHTML="";
  var blocks=[];
+ blocks.push({nin:1,h:ninBlockHtml()});
  S.sections.forEach(function(sc){var ids=Object.keys(S.products).filter(function(k){return S.products[k].sec===sc.id}).sort(function(a,b){return(S.products[a].ord||0)-(S.products[b].ord||0)});
   blocks.push({h:"<h2 style='margin-top:18px'>"+esc(sc.name)+"</h2>"});
   ids.forEach(function(id){blocks.push({h:prodCard(id),id:id})});
@@ -146,7 +167,7 @@ function renderProd(){
   for(var j=i;j<end;j++)html+=blocks[j].h;
   var t=document.createElement("div");t.innerHTML=html;
   while(t.firstChild)host.appendChild(t.firstChild);
-  for(var j=i;j<end;j++){var b=blocks[j];if(b.id){var c=host.querySelector(".card[data-id='"+b.id+"']");if(c)bindCard(c)}else if(b.add){var bt=host.querySelector("[data-add='"+b.add+"']");if(bt)bt.onclick=addHandler(b.add)}}
+  for(var j=i;j<end;j++){var b=blocks[j];if(b.id){var c=host.querySelector(".card[data-id='"+b.id+"']");if(c)bindCard(c)}else if(b.add){var bt=host.querySelector("[data-add='"+b.add+"']");if(bt)bt.onclick=addHandler(b.add)}else if(b.nin)bindNin(host)}
   watchThumbs(host);
   i=end;
   if(i<blocks.length)setTimeout(step,0);else{try{filt()}catch(e){}saveCache()}
