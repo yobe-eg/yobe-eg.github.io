@@ -142,9 +142,17 @@ transform:perspective(1200px) rotateX(6deg) scale(.96);opacity:0;transition:tran
 .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.mqi{animation:none}.cue i{animation:none}}
 @media(max-width:640px){.bar{padding:11px 14px;gap:8px}.logo small{display:none}.pill{display:none}#dots{display:none}
-.fr{width:min(44vw,180px);opacity:.9}.fr.f2{width:min(38vw,150px)}.fr.f3{display:none}.pc{width:min(66vw,240px)}
-.hcopy{padding:0 6px}.ctas{gap:8px}.btn{padding:12px 18px;font-size:13px}}
-@media(max-width:420px){.fr{width:min(40vw,150px)}.fr.f2{width:min(34vw,120px)}}
+.pc{width:min(66vw,240px)}
+.hcopy{padding:0 4px}.ctas{gap:8px}.btn{padding:12px 18px;font-size:13px}
+.hero{padding:88px 16px 64px}
+.hero::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(74,14,34,.10) 0%,rgba(64,12,30,.55) 26%,rgba(52,9,22,.92) 46%,#2f0813 100%)}
+.fr{width:min(40vw,152px);opacity:.5}
+.fr.f1{top:5%;right:3%}
+.fr.f2{top:21%;left:2%;width:min(34vw,124px)}
+.fr.f3{display:none}
+.ghost{font-size:min(58vw,300px);opacity:.7}
+}
+@media(max-width:420px){.fr{width:min(36vw,132px)}.fr.f2{width:min(30vw,108px)}.sec .meta{display:none}}
 </style>
 <body>
 <div class="grain"></div><div class="vig"></div>
