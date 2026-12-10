@@ -68,20 +68,16 @@ background:#36081a;padding:12px 0;z-index:5}
 .mqi span{font-family:'Playfair Display',serif;letter-spacing:.3em;font-size:12.5px;color:#f0b9cb;opacity:.85}
 @keyframes mq{from{transform:translateX(0)}to{transform:translateX(50%)}}
 /* ---------- section scenes ---------- */
-.sec{min-height:104svh;flex-direction:column;justify-content:center;gap:18px;padding:88px 0 54px;background:var(--sb,#4a0e22);
-transition:background .8s ease}
+.sec{min-height:104svh;flex-direction:column;justify-content:center;gap:18px;padding:88px 0 54px;background:#4a0e22}
 .sec::before{content:'';position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 0%,rgba(255,255,255,.10),transparent 70%);pointer-events:none}
 .sec .head{position:relative;z-index:2;padding:0 22px;display:flex;align-items:flex-end;gap:14px;max-width:1240px;margin:0 auto;width:100%}
 .sec .num{font-family:'Playfair Display',serif;font-size:clamp(40px,9vw,110px);line-height:.8;color:transparent;-webkit-text-stroke:1.5px rgba(247,180,201,.5);opacity:.85}
 .sec h2{margin:0;font-size:clamp(30px,7vw,84px);line-height:1;font-weight:900;letter-spacing:-.01em}
 .sec .meta{margin-inline-start:auto;font-size:11.5px;color:var(--mut);letter-spacing:.16em;padding-bottom:8px;white-space:nowrap}
-.sec.light{--tx:#2a0710;--mut:#7a4a5b;color:#2a0710}
-.sec.light .num{-webkit-text-stroke-color:rgba(42,7,16,.35)}
-.sec.light .pc{background:#fff;box-shadow:0 30px 60px -24px rgba(42,7,16,.5),0 0 0 1px rgba(42,7,16,.08)}
-.sec.light .pc .pi b{color:#a4586f}
-.rail{position:relative;z-index:2;display:flex;gap:16px;padding:16px max(22px,calc((100vw - 1240px)/2)) 26px;overflow-x:auto;overflow-y:hidden;width:100%;max-width:100%;align-self:stretch;
-transform-style:preserve-3d;perspective:1100px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.rail::-webkit-scrollbar{display:none}
+.railmask{position:relative;z-index:2;width:100%;align-self:stretch;overflow:clip;touch-action:pan-y;cursor:grab}
+.railmask:active{cursor:grabbing}
+.rail{display:flex;gap:16px;padding:16px max(22px,calc((100vw - 1240px)/2)) 26px;will-change:transform;
+transform-style:preserve-3d;perspective:1100px;transition:transform .38s cubic-bezier(.22,.8,.2,1)}
 .pc{position:relative;flex:0 0 auto;width:min(58vw,252px);background:#571328;border-radius:18px;overflow:clip;
 box-shadow:0 34px 70px -26px rgba(0,0,0,.8),0 0 0 1px rgba(247,180,201,.16);transform-style:preserve-3d;will-change:transform;
 transition:box-shadow .3s ease}
@@ -97,7 +93,6 @@ background:rgba(26,4,9,.62);color:#ffd9e6;padding:4px 9px;border-radius:999px;ba
 .pc .pi h3{margin:5px 0 0;font-size:14.5px;font-weight:700;line-height:1.35;color:inherit;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
 .pc .pi .pr{margin-top:8px;display:block;font-size:14px;font-weight:900;color:var(--ac2)}
 .pc .pi .pr.q{color:var(--mut);font-weight:600;font-size:12.5px}
-.sec.light .pc .pi .pr{color:#8a2547}
 .sec .more{position:relative;z-index:2;align-self:flex-start;margin:0 auto;width:100%;max-width:1240px;padding:0 22px}
 .sec .more button{font-size:12px;color:var(--ac2);border-bottom:1px solid rgba(247,180,201,.4);padding-bottom:2px}
 /* ---------- closing ---------- */
@@ -219,7 +214,6 @@ transform:perspective(1200px) rotateX(6deg) scale(.96);opacity:0;transition:tran
 <script>
 var DB="https://majnoon-a3785-default-rtdb.europe-west1.firebasedatabase.app";
 var S={sections:[],products:{}},SECS=[],IMG={},Q={},STK=[],HD=0,HBUSY=false;
-var PAL=[["#4a0e22",0],["#2b0710",0],["#f1e4e9",1],["#63152f",0],["#3a0a18",0],["#7d1c3c",0],["#ece0e6",1],["#521026",0]];
 function $(id){return document.getElementById(id)}
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function money(p){return p===""||p==null||isNaN(+p)?null:+p}
@@ -270,11 +264,10 @@ function build(){
 
   var html="";
   SECS.forEach(function(s,i){
-    var pal=PAL[i%PAL.length];
-    html+='<section class="scene sec'+(pal[1]?" light":"")+'" id="s'+i+'" data-i="'+i+'" style="--sb:'+pal[0]+'">'+
+    html+='<section class="scene sec" id="s'+i+'" data-i="'+i+'">'+
       '<div class="head"><span class="num serif">'+pad(i+1)+'</span><h2>'+esc(s.name)+'</h2>'+
       '<span class="meta">'+s.items.length+' قطعة</span></div>'+
-      '<div class="rail" data-rail="'+i+'">'+s.items.map(card).join("")+'</div>'+
+      '<div class="railmask"><div class="rail" data-rail="'+i+'">'+s.items.map(card).join("")+'</div></div>'+
       '</section>';
   });
   $("scenes").innerHTML=html;
@@ -362,11 +355,15 @@ document.addEventListener("mousemove",function(e){
   var x=(e.clientX/(window.innerWidth||1))-.5,y=(e.clientY/(window.innerHeight||1))-.5;
   st.style.transform="rotateY("+(x*12)+"deg) rotateX("+(y*-9)+"deg)";
 },{passive:true});
-function railTilt(rail){
-  var cr=rail.getBoundingClientRect();
+/* ---------- carousels: drag only, vertical swipes always scroll the page ---------- */
+var RAILS=[];
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+function railMax(st){return Math.max(0,st.track.scrollWidth-st.mask.clientWidth)}
+function railTilt(st){
+  var cr=st.mask.getBoundingClientRect();
   if(!cr.width)return;
   var cx=cr.left+cr.width/2;
-  rail.querySelectorAll(".pc").forEach(function(c){
+  st.track.querySelectorAll(".pc").forEach(function(c){
     var r=c.getBoundingClientRect();
     var d=(r.left+r.width/2-cx)/(cr.width*.62);
     var z=Math.max(-1,Math.min(1,d));
@@ -374,13 +371,61 @@ function railTilt(rail){
     c.style.filter="brightness("+(1-Math.abs(z)*.2).toFixed(3)+")";
   });
 }
-function railTiltAll(){document.querySelectorAll(".rail").forEach(railTilt)}
-function bindRails(){
-  document.querySelectorAll(".rail").forEach(function(r){
-    r.addEventListener("scroll",function(){
-      if(r._q)return;r._q=1;
-      requestAnimationFrame(function(){railTilt(r);r._q=0});
-    },{passive:true});
+function railApply(st,animate){
+  st.track.style.transition=animate?"transform .38s cubic-bezier(.22,.8,.2,1)":"none";
+  st.track.style.transform="translate3d("+st.x+"px,0,0)";
+  railTilt(st);
+}
+function railTiltAll(){RAILS.forEach(function(st){railApply(st,false)})}
+function railStep(st){
+  var c=st.track.querySelector(".pc");
+  if(!c)return 300;
+  return c.getBoundingClientRect().width+16;
+}
+function setupRails(){
+  document.querySelectorAll(".railmask").forEach(function(mask){
+    var track=mask.querySelector(".rail");
+    if(!track)return;
+    var st={mask:mask,track:track,x:0,drag:false,axis:null,sx:0,sy:0,startX:0,moved:false};
+    RAILS.push(st);
+    mask.addEventListener("pointerdown",function(e){
+      if(e.pointerType==="mouse"&&e.button!==0)return;
+      st.drag=true;st.axis=null;st.moved=false;st.sx=e.clientX;st.sy=e.clientY;st.startX=st.x;
+      st.track.style.transition="none";
+      try{mask.setPointerCapture(e.pointerId)}catch(_){}
+    });
+    mask.addEventListener("pointermove",function(e){
+      if(!st.drag)return;
+      var dx=e.clientX-st.sx,dy=e.clientY-st.sy;
+      if(!st.axis){
+        if(Math.abs(dx)<7&&Math.abs(dy)<7)return;
+        st.axis=(Math.abs(dx)>Math.abs(dy)*1.15)?"x":"y";
+        if(st.axis==="y"){st.drag=false;return}
+      }
+      st.moved=true;
+      st.x=clamp(st.startX+dx,0,railMax(st));
+      railApply(st,false);
+    });
+    function end(){
+      if(!st.drag)return;
+      st.drag=false;
+      if(st.axis==="x"&&st.moved){
+        var step=railStep(st);
+        st.x=clamp(Math.round(st.x/step)*step,0,railMax(st));
+      }
+      railApply(st,true);
+    }
+    mask.addEventListener("pointerup",end);
+    mask.addEventListener("pointercancel",end);
+    mask.addEventListener("wheel",function(e){
+      if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
+      e.preventDefault();
+      st.x=clamp(st.x+e.deltaX,0,railMax(st));
+      railApply(st,false);
+    },{passive:false});
+    mask.addEventListener("click",function(e){
+      if(st.moved){e.preventDefault();e.stopPropagation();st.moved=false}
+    },true);
   });
   railTiltAll();
 }
@@ -457,7 +502,7 @@ $("ovX").onclick=function(){closeProduct()};
 $("ov").addEventListener("click",function(e){if(e.target===this)closeProduct()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("ov").classList.contains("on"))closeProduct()});
 var _build=build;
-build=function(){_build();bindRails();layout()};
+build=function(){_build();setupRails();layout()};
 load();
 
 </script>
