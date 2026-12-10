@@ -380,7 +380,7 @@ function railTiltAll(){RAILS.forEach(function(st){railApply(st,false)})}
 function railStep(st){
   var c=st.track.querySelector(".pc");
   if(!c)return 300;
-  return c.getBoundingClientRect().width+16;
+  return c.offsetWidth+16;
 }
 function setupRails(){
   document.querySelectorAll(".railmask").forEach(function(mask){
@@ -392,7 +392,6 @@ function setupRails(){
       if(e.pointerType==="mouse"&&e.button!==0)return;
       st.drag=true;st.axis=null;st.moved=false;st.sx=e.clientX;st.sy=e.clientY;st.startX=st.x;
       st.track.style.transition="none";
-      try{mask.setPointerCapture(e.pointerId)}catch(_){}
     });
     mask.addEventListener("pointermove",function(e){
       if(!st.drag)return;
