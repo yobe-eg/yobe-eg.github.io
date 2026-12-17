@@ -35,7 +35,7 @@ button.g{background:none;border:1px solid #55555c;color:#f1ece0}button.d{backgro
 </style></head><body><div class="w">
 <a class="so" href="https://yobe-eg.github.io/shop/" target="_blank" rel="noopener">فتح الموقع ↗</a>
 <h1>YOBE · لوحة التحكم</h1>
-
+<div style="font-size:11px;opacity:.5;margin:-6px 0 10px">نسخة ١٧/١٢ · ٣:٤٥ (نوع الطلب والسعر في الحجوزات)</div>
 <div id="setup" class="card" hidden>الربط مع قاعدة البيانات مش متظبط.</div>
 <div id="login" class="card" hidden><h2>دخول</h2><input id="le" type="text" autocapitalize="none" placeholder="الإيميل" autocomplete="username"><input id="lp" type="password" placeholder="الباسورد" autocomplete="current-password"><button id="lb">دخول</button> <span class="er" id="ler"></span></div>
 <div id="app" hidden>
@@ -253,7 +253,7 @@ function doSave(){collect();var seen={},dup="";Object.keys(S.products).forEach(f
 /* reservations */
 function loadRes(){db.ref("shop/reservations").on("value",function(sn){var v=sn.val()||{},ids=Object.keys(v).sort(function(a,b){return v[b].ts-v[a].ts});
  var n=ids.filter(function(k){return v[k].status==="new"}).length;$("#rc").textContent=n?"("+n+")":"";
- $("#t-res").innerHTML=ids.length?ids.map(function(k){var r=v[k];return"<div class='card'><div class='rs'><img src='"+r.shot+"' data-z='1' alt='التحويل'><div><span class='st "+(r.status==="new"?"new":"ok")+"'>"+(r.status==="new"?"جديد":"متأكد")+"</span><div><b>"+esc(r.product)+"</b> · "+esc(r.size)+" · "+esc(r.color)+"</div><div>"+(r.mode==="full"?"<b style='color:#46d17b'>دفع كامل</b>: ":"عربون: ")+"<b>"+esc(r.deposit)+"</b> جنيه</div><div>"+esc(r.name)+" · <a style='color:#f2a516' href='tel:"+esc(r.phone)+"'>"+esc(r.phone)+"</a></div><div class='mut'>"+new Date(r.ts).toLocaleString("ar-EG")+" · كود "+esc(k)+"</div></div></div><div class='r' style='margin-top:8px'>"+
+ $("#t-res").innerHTML=ids.length?ids.map(function(k){var r=v[k];var ty=r.mode==="size"?"<b style='color:#5aa9e6'>تظبيط مقاس</b>":(r.mode==="order"?"<b style='color:#f2a516'>طلب شراء</b>":(r.mode==="full"?"<b style='color:#46d17b'>دفع كامل</b>":"<b>عربون</b>"));var amt=r.mode==="size"?(r.price!==""&&r.price!=null?" · سعر القطعة: "+esc(r.price)+" جنيه":""):(r.mode==="order"?(r.price!==""&&r.price!=null?" · الإجمالي: "+esc(r.price)+" جنيه":""):(r.deposit!==""&&r.deposit!=null?" · "+esc(r.deposit)+" جنيه":""));var th=(r.shot&&String(r.shot).length>300)?"<img src='"+r.shot+"' data-z='1' alt='التحويل'>":"";return"<div class='card'><div class='rs'>"+th+"<div><span class='st "+(r.status==="new"?"new":"ok")+"'>"+(r.status==="new"?"جديد":"متأكد")+"</span><div><b>"+esc(r.product)+"</b> · "+esc(r.size)+" · "+esc(r.color)+"</div><div>"+ty+amt+"</div><div>"+esc(r.name)+" · <a style='color:#f2a516' href='tel:"+esc(r.phone)+"'>"+esc(r.phone)+"</a></div><div class='mut'>"+new Date(r.ts).toLocaleString("ar-EG")+" · كود "+esc(k)+"</div></div></div><div class='r' style='margin-top:8px'>"+
   (r.status==="new"?"<button class='ok' data-ok='"+esc(k)+"'>تأكيد الحجز وأبعت للعميلة</button>":"<button class='g' data-wa='"+esc(k)+"'>رسالة واتساب للعميلة</button>")+"<button class='d s' data-rm='"+esc(k)+"'>مسح</button></div></div>"}).join(""):"<div class='card mut'>مفيش حجوزات لسه.</div>";
  CH=v;
  $$("#t-res img[data-z]").forEach(function(i){i.onclick=function(){$("#zi").src=i.src;$("#zoom").style.display="flex"}});
